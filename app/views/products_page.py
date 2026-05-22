@@ -115,8 +115,11 @@ def products_page() -> None:
 
                     quantity = ui.number("Quantity", value=0).classes("w-full")
                     minimum_stock = ui.number("Min stock", value=0).classes("w-full")
-                    status = ui.input("Status", value="active").classes("w-full")
-
+                    status = ui.select(
+                        options={"active": "Active", "inactive": "Inactive"},
+                        label="Status",
+                        value="active",
+                    ).classes("w-full")
                     def save_new() -> None:
                         data = {
                             "name": name.value,
@@ -227,29 +230,24 @@ def products_page() -> None:
                 table_count_label.set_text(f"Showing {len(filtered)} of {len(all_rows)} products")
 
         with ui.column().classes("w-full gap-5"):
-            with ui.card().classes("w-full rounded-3xl p-6 shadow-sm border border-gray-100"):
-                with ui.row().classes("w-full items-center justify-between"):
-                    with ui.row().classes("items-center gap-4"):
-                        with ui.card().classes("w-14 h-14 rounded-2xl shadow-none bg-blue-50 flex items-center justify-center"):
-                            ui.icon("inventory_2").classes("text-blue-600 text-3xl")
-                        with ui.column().classes("gap-0"):
-                            ui.label("Products").classes("text-3xl font-bold text-slate-900")
-                            ui.label("Manage and view all inventory products.").classes("text-sm text-slate-500")
-                    ui.button("Add Product", icon="add", color="primary", on_click=add_product).props("unelevated").classes("rounded-xl px-4")
+            with ui.row().classes("w-full justify-start"):
+             ui.button("Add Product", icon="add", color="primary", on_click=add_product) \
+        .props("unelevated") \
+        .classes("rounded-xl px-4")
 
             with ui.row().classes("w-full gap-4 no-wrap"):
                 stat_cards = [
-                    ("inventory_2", "Total Products", str(total_products), "bg-blue-50 text-blue-600"),
-                    ("warning_amber", "Low Stock", str(low_stock), "bg-amber-50 text-amber-600"),
-                    ("category", "Categories", str(category_count), "bg-emerald-50 text-emerald-600"),
-                    ("widgets", "Total Units", str(total_units), "bg-purple-50 text-purple-600"),
+                    ("inventory_2", "Total Products", str(total_products), "text-[#6fa1d8]"),
+                    ("warning", "Low Stock", str(low_stock), "text-amber-500"),
+                    ("category", "Categories", str(category_count), "text-[#6fa1d8]"),
+                    ("widgets", "Total Units", str(total_units), "text-purple-500"),
                 ]
                 for icon_name, label_text, value_text, icon_style in stat_cards:
                     with ui.card().classes("w-full rounded-2xl p-4 shadow-sm border border-gray-100"):
                         with ui.row().classes("w-full items-center justify-between"):
-                            with ui.row().classes("items-center gap-3"):
+                            with ui.row().classes("items-center gap-6"):
                                 with ui.card().classes(f"w-10 h-10 rounded-xl shadow-none {icon_style} flex items-center justify-center"):
-                                    ui.icon(icon_name)
+                                    ui.icon(icon_name) .classes("text-4xl {icon_style} w-12")
                                 with ui.column().classes("gap-0"):
                                     ui.label(value_text).classes("text-2xl font-bold text-slate-900")
                                     ui.label(label_text).classes("text-xs text-slate-500")
@@ -327,8 +325,8 @@ def products_page() -> None:
                 )
 
                 table.add_slot(
-                    "body-cell-quantity",
-                    """
+    "body-cell-quantity",
+    """
 <q-td :props="props" :class="props.row._editing_row ? 'bg-blue-1' : ''">
   <div v-if="!props.row._editing_field || props.row._editing_field !== 'quantity'"
        @click="props.row._editing_row ? props.row._editing_field = 'quantity' : null">
@@ -339,7 +337,7 @@ def products_page() -> None:
            @keyup.enter="$parent.$emit('save', {row: props.row, field: 'quantity'})" />
 </q-td>
 """,
-                )
+)
 
                 table.add_slot(
                     "body-cell-minimum_stock",
