@@ -297,8 +297,8 @@ def products_page() -> None:
                         {"name": "name", "label": "Product Name", "field": "name", "sortable": True},
                         {"name": "category", "label": "Category", "field": "category", "sortable": True},
                         {"name": "storage_location", "label": "Location", "field": "storage_location", "sortable": True},
-                        {"name": "quantity", "label": "Quantity", "field": "quantity", "sortable": True},
-                        {"name": "minimum_stock", "label": "Min. Stock", "field": "minimum_stock", "sortable": True},
+                        {"name": "quantity", "label": "Quantity", "field": "quantity", "sortable": True, "align": "center"},
+                        {"name": "minimum_stock", "label": "Min. Stock", "field": "minimum_stock", "sortable": True, "align": "center"},
                         {"name": "status", "label": "Status", "field": "status", "sortable": True},
                         {"name": "actions", "label": "Actions", "field": "actions"},
                     ],
@@ -330,15 +330,27 @@ def products_page() -> None:
 <q-td :props="props" :class="props.row._editing_row ? 'bg-blue-1' : ''">
   <div v-if="!props.row._editing_field || props.row._editing_field !== 'quantity'"
        @click="props.row._editing_row ? props.row._editing_field = 'quantity' : null">
-       {{ props.value }}
+
+    <div class="row items-center justify-center q-gutter-xs">
+      <span>{{ props.value }}</span>
+
+      <q-icon
+        v-if="Number(props.row.quantity) <= Number(props.row.minimum_stock)"
+        name="warning"
+        color="amber"
+        size="16px">
+        <q-tooltip>Low stock: below minimum level</q-tooltip>
+      </q-icon>
+    </div>
+
   </div>
+
   <q-input v-else dense type="number" v-model="props.row.quantity"
            @blur="$parent.$emit('save', {row: props.row, field: 'quantity'})"
            @keyup.enter="$parent.$emit('save', {row: props.row, field: 'quantity'})" />
 </q-td>
 """,
 )
-
                 table.add_slot(
                     "body-cell-minimum_stock",
                     """
