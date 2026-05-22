@@ -189,6 +189,7 @@ def products_page() -> None:
         search_value = {"value": ""}
         category_filter_value = {"value": "all"}
         status_filter_value = {"value": "all"}
+        
 
         table = None
         table_count_label = None
@@ -197,6 +198,7 @@ def products_page() -> None:
             text = search_value["value"].strip().lower()
             selected_category = category_filter_value["value"]
             selected_status = status_filter_value["value"]
+            
 
             filtered: list[dict] = []
             for row in all_rows:
@@ -204,6 +206,7 @@ def products_page() -> None:
                     continue
                 if selected_status != "all" and str(row.get("status", "")).lower() != str(selected_status).lower():
                     continue
+                
 
                 if text:
                     haystack = " ".join(
@@ -282,7 +285,7 @@ def products_page() -> None:
                         refresh_table()
 
                     ui.space()
-                    
+                   
                     ui.button("Reset", icon="refresh", on_click=reset_filters).props("flat")
 
                     search_input.on_value_change(lambda e: (search_value.__setitem__("value", e.value or ""), refresh_table()))
@@ -412,9 +415,18 @@ def products_page() -> None:
       {{ props.value }}
     </q-badge>
   </div>
-  <q-input v-else dense v-model="props.row.status"
-           @blur="$parent.$emit('save', {row: props.row, field: 'status'})"
-           @keyup.enter="$parent.$emit('save', {row: props.row, field: 'status'})" />
+  <q-select
+  v-else
+  dense
+  emit-value
+  map-options
+  v-model="props.row.status"
+  :options="[
+    {label: 'Active', value: 'active'},
+    {label: 'Inactive', value: 'inactive'}
+  ]"
+  @update:model-value="$parent.$emit('save', {row: props.row, field: 'status'})"
+/>
 </q-td>
 """,
                 )
