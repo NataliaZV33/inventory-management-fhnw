@@ -414,7 +414,6 @@ app/docs
 
 ![Automated Test Overview](app/docs/Automated%20Test%20Case%20Overview.jpg)
 
----
 
 ## 📋 Example Test Cases
 
