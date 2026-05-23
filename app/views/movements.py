@@ -192,33 +192,14 @@ def movements_page() -> None:
                 )
 
         with ui.column().classes("w-full gap-5"):
-            with ui.card().classes(
-                "w-full rounded-3xl p-6 shadow-sm border border-gray-100"
-            ):
-                with ui.row().classes("w-full items-center justify-between"):
-                    with ui.row().classes("items-center gap-4"):
-                        with ui.card().classes(
-                            "w-14 h-14 rounded-2xl shadow-none bg-blue-50 flex items-center justify-center"
-                        ):
-                            ui.icon("swap_horiz").classes(
-                                "text-blue-600 text-3xl"
-                            )
 
-                        with ui.column().classes("gap-0"):
-                            ui.label("Movements").classes(
-                                "text-3xl font-bold text-slate-900"
-                            )
-
-                            ui.label("View all stock movements.").classes(
-                                "text-sm text-slate-500"
-                            )
 
             with ui.row().classes("w-full gap-4 no-wrap"):
                 stat_cards = [
-                    ("swap_horiz", "Total Movements", str(total_movements), "bg-blue-50 text-blue-600"),
-                    ("inventory_2", "Products Moved", str(product_count), "bg-emerald-50 text-emerald-600"),
-                    ("group", "Users", str(user_count), "bg-purple-50 text-purple-600"),
-                    ("numbers", "Total Quantity", str(total_quantity), "bg-amber-50 text-amber-600"),
+                    ("swap_horiz", "Total Movements", str(total_movements), "text-blue-600"),
+                    ("inventory_2", "Products Moved", str(product_count), "text-emerald-600"),
+                    ("group", "Users", str(user_count), "text-purple-600"),
+                    ("numbers", "Total Quantity", str(total_quantity), "text-amber-600"),
                 ]
 
                 for icon_name, label_text, value_text, icon_style in stat_cards:
@@ -230,7 +211,7 @@ def movements_page() -> None:
                                 with ui.card().classes(
                                     f"w-10 h-10 rounded-xl shadow-none {icon_style} flex items-center justify-center"
                                 ):
-                                    ui.icon(icon_name)
+                                    ui.icon(icon_name).classes("text-2xl")
 
                                 with ui.column().classes("gap-0"):
                                     ui.label(value_text).classes(
