@@ -74,21 +74,8 @@ def categories_page() -> None:
         ):
 
             with ui.row().classes(
-                "w-full items-center justify-between"
+                "w-full items-center justify-end"
             ):
-
-                with ui.column():
-                    ui.label(
-                        "Categories"
-                    ).classes(
-                        "text-xl font-semibold text-gray-900"
-                    )
-
-                    ui.label(
-                        "Manage product groups and category types."
-                    ).classes(
-                        "text-sm text-gray-500"
-                    )
 
                 add_dialog = ui.dialog()
 
