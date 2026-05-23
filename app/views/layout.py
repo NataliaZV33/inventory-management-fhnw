@@ -8,7 +8,7 @@ NAV_ITEMS = [
 	{"label": "Categories", "route": "/categories", "icon": "category"},
 	{"label": "Locations", "route": "/locations", "icon": "location_on"},
 	{"label": "Movements", "route": "/movements", "icon": "swap_horiz"},
-	{"label": "Users", "route": "/users", "icon": "group"},
+	{"label": "Users", "route": "/users", "icon": "group", "admin_only": True},
 ]
 
 
@@ -61,11 +61,12 @@ def render_shell(
 					with ui.row().classes("items-center gap-3"):
 						ui.label("📦").classes("text-4xl")
 						with ui.column().classes("gap-0"):
-							ui.label("Lagerverwaltung").classes("text-2xl font-bold text-gray-900")
-							ui.label("Inventarsystem").classes("text-sm text-gray-500")
+							ui.label("Inventory Management System").classes("text-2xl font-bold text-gray-900")
 
 					with ui.column().classes("gap-2"):
 						for item in NAV_ITEMS:
+							if item.get("admin_only") and current_user.get("role") != "admin":
+								continue
 							button = ui.button(
 								item["label"],
 								icon=item["icon"],
