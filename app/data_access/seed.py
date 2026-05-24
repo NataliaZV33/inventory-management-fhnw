@@ -6,7 +6,12 @@ def seed_database():
     create_db_and_tables()
 
     with get_session() as session:
+        existing_category = session.exec(select(Category)).first()
+        existing_user = session.exec(select(User)).first()
 
+        if existing_category or existing_user:
+            print("Seed data already exists. Skipping seed.")
+            return
         # 📦 Categories
         electronics = Category(name="Electronics", type="sale")
         office = Category(name="Office", type="sale")
