@@ -2,6 +2,7 @@ import hashlib
 
 from app.data_access.db import get_session, create_db_and_tables
 from app.models import Category, StorageLocation, User, Product
+from sqlmodel import select
 
 
 def seed_database():
