@@ -11,8 +11,9 @@ def seed_database():
     with get_session() as session:
         existing_category = session.exec(select(Category)).first()
         existing_user = session.exec(select(User)).first()
+        existing_location = session.exec(select(StorageLocation)).first()
 
-        if existing_category or existing_user:
+        if existing_category or existing_user or existing_location:
             print("Seed data already exists. Skipping seed.")
             return
         # 📦 Categories
