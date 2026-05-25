@@ -16,7 +16,10 @@ from app.services.product_services import ProductServices
 from .layout import render_shell
 
 
-location_service = LocationServices(StorageLocationDAO(engine))
+location_service = LocationServices(
+    StorageLocationDAO(engine),
+    ProductDAO(engine),
+)
 
 
 def _get_user_role():
@@ -24,8 +27,8 @@ def _get_user_role():
 
 
 def _load_location_data() -> dict:
-    location_dao = StorageLocationDAO(engine)
-    product_dao = ProductDAO(engine)
+    with get_session() as session:
+        return location_service.get_location_overview(session)
 
     location_service_local = LocationServices(location_dao)
 
@@ -105,32 +108,20 @@ def _add_location_dialog():
         shelf_input = ui.input("Shelf number").classes("w-full")
 
         def create_location():
-            name = str(name_input.value or "").strip()
-            shelf_number = str(shelf_input.value or "").strip()
-
-            if not name:
-                ui.notify("Please enter a location name.", color="orange")
-                return
-
-            new_location = StorageLocation(
-                name=name,
-                shelf_number=shelf_number or None,
-            )
-
             with get_session() as session:
                 try:
-                    location_dao = StorageLocationDAO(engine)
-
-                    location_dao.create(
+                    location_service.create_location(
                         session,
-                        new_location,
+                        {
+                            "name": name_input.value,
+                            "shelf_number": shelf_input.value,
+                        
+                        },
                     )
-
                     ui.notify(
                         "Location created successfully",
                         color="green",
                     )
-
                     dialog.close()
                     ui.navigate.to("/locations")
 
@@ -152,13 +143,15 @@ def _add_location_dialog():
 
 
 def _edit_location_dialog(location_id: int):
-    location_dao = StorageLocationDAO(engine)
-
     with get_session() as session:
-        location = location_dao.get(session, location_id)
+        try:
+            location = location_service.get_location(
+                session,
+                location_id,
+            )
 
-        if not location:
-            ui.notify("Location not found.", color="red")
+        except Exception as e:
+            ui.notify(str(e), color="red")
             return
 
         current_name = location.name
@@ -178,23 +171,14 @@ def _edit_location_dialog(location_id: int):
         ).classes("w-full")
 
         def save_location():
-            name = str(name_input.value or "").strip()
-            shelf_number = str(shelf_input.value or "").strip()
-
-            if not name:
-                ui.notify("Please enter a location name.", color="orange")
-                return
-
             with get_session() as session:
                 try:
-                    location_dao = StorageLocationDAO(engine)
-
-                    location_dao.update(
+                    location_service.update_location(
                         session,
                         location_id,
                         {
-                            "name": name,
-                            "shelf_number": shelf_number or None,
+                            "name": name_input.value,
+                            "shelf_number": shelf_input.value,
                         },
                     )
 
@@ -259,26 +243,12 @@ def _confirm_delete_location(location_id: int):
 
 
 def _delete_location(location_id: int):
-    location_dao = StorageLocationDAO(engine)
-    product_dao = ProductDAO(engine)
-
     with get_session() as session:
         try:
-            products = product_dao.get_all(session)
-
-            assigned_products = [
-                product for product in products
-                if product.storage_location_id == location_id
-            ]
-
-            if assigned_products:
-                ui.notify(
-                    "Cannot delete location because products are still assigned to it.",
-                    color="orange",
-                )
-                return
-
-            location_dao.delete(session, location_id)
+            location_service.delete_location(
+                session,
+                location_id,
+            )
 
             ui.notify(
                 "Location deleted successfully",
@@ -288,7 +258,7 @@ def _delete_location(location_id: int):
             ui.navigate.to("/locations")
 
         except Exception as e:
-            ui.notify(str(e), color="red")
+            ui.notify(str(e), color="orange")
 
 
 def _stat_card(
