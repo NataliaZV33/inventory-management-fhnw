@@ -54,7 +54,25 @@ def _build_rows() -> list[dict]:
             )
 
     return rows
+def _stat_card(title: str, value: str, icon: str, icon_color: str):
+    with ui.card().classes(
+        "rounded-2xl shadow-sm p-3 bg-white min-w-[160px] flex-1"
+    ):
+        with ui.row().classes("items-center gap-2"):
 
+            ui.icon(icon).classes(
+                f"text-2xl {icon_color}"
+            )
+
+            with ui.column().classes("gap-0"):
+
+                ui.label(value).classes(
+                    "text-xl font-bold text-[#0f172a] leading-none"
+                )
+
+                ui.label(title).classes(
+                    "text-xs text-[#667085]"
+                )
 
 @ui.page("/movements")
 def movements_page() -> None:
@@ -194,37 +212,12 @@ def movements_page() -> None:
         with ui.column().classes("w-full gap-5"):
 
 
-            with ui.row().classes("w-full gap-4 no-wrap"):
-                stat_cards = [
-                    ("swap_horiz", "Total Movements", str(total_movements), "text-blue-600"),
-                    ("inventory_2", "Products Moved", str(product_count), "text-emerald-600"),
-                    ("group", "Users", str(user_count), "text-purple-600"),
-                    ("numbers", "Total Quantity", str(total_quantity), "text-amber-600"),
-                ]
+            with ui.row().classes("w-full gap-4 flex-wrap"):
+                _stat_card("Total Movements", str(total_movements), "swap_horiz", "text-blue-600"),
+                _stat_card("Products Moved", str(product_count), "inventory_2", "text-emerald-600")
+                _stat_card("Users", str(user_count), "group", "text-purple-600")
+                _stat_card("Total Quantity", str(total_quantity), "numbers", "text-amber-600")
 
-                for icon_name, label_text, value_text, icon_style in stat_cards:
-                    with ui.card().classes(
-                        "w-full rounded-2xl p-4 shadow-sm border border-gray-100"
-                    ):
-                        with ui.row().classes("w-full items-center justify-between"):
-                            with ui.row().classes("items-center gap-3"):
-                                with ui.card().classes(
-                                    f"w-10 h-10 rounded-xl shadow-none {icon_style} flex items-center justify-center"
-                                ):
-                                    ui.icon(icon_name).classes("text-2xl")
-
-                                with ui.column().classes("gap-0"):
-                                    ui.label(value_text).classes(
-                                        "text-2xl font-bold text-slate-900"
-                                    )
-
-                                    ui.label(label_text).classes(
-                                        "text-xs text-slate-500"
-                                    )
-
-                            ui.icon("north_east").classes(
-                                "text-slate-400 text-sm"
-                            )
 
             with ui.card().classes(
                 "w-full rounded-2xl p-4 shadow-sm border border-gray-100"
