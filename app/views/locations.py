@@ -1,6 +1,4 @@
 from nicegui import ui
-
-from app.models import StorageLocation
 from app.views.auth_state import current_user
 
 from app.data_access.db import engine, get_session
@@ -29,75 +27,6 @@ def _get_user_role():
 def _load_location_data() -> dict:
     with get_session() as session:
         return location_service.get_location_overview(session)
-
-    location_service_local = LocationServices(location_dao)
-
-    product_service = ProductServices(
-        product_dao,
-        CategoryDAO(engine),
-        location_dao,
-    )
-
-    with get_session() as session:
-        locations = location_service_local.get_all_storage_locations(session)
-        products = product_service.get_all_products(session)
-
-    product_count: dict[int, int] = {}
-    stock_by_location: dict[int, int] = {}
-
-    for product in products:
-        location_id = product.storage_location_id
-
-        product_count[location_id] = product_count.get(location_id, 0) + 1
-        stock_by_location[location_id] = (
-            stock_by_location.get(location_id, 0) + product.quantity
-        )
-
-    rows = []
-
-    for location in locations:
-        units = stock_by_location.get(location.storage_location_id, 0)
-
-        products_in_location = product_count.get(
-            location.storage_location_id,
-            0,
-        )
-
-        rows.append({
-            "id": location.storage_location_id,
-            "name": location.name,
-            "shelf": location.shelf_number or "-",
-            "products": products_in_location,
-            "units": units,
-            "status": "Active" if products_in_location > 0 else "Empty",
-            "utilization": min(units * 5, 100),
-        })
-
-    chart_labels = [row["name"] for row in rows]
-    chart_values = [row["units"] for row in rows]
-
-    active_count = len([
-        row for row in rows
-        if row["status"] == "Active"
-    ])
-
-    empty_count = len([
-        row for row in rows
-        if row["status"] == "Empty"
-    ])
-
-    total_units = sum(row["units"] for row in rows)
-
-    return {
-        "total_locations": len(rows),
-        "active_locations": active_count,
-        "empty_locations": empty_count,
-        "stored_products": len(products),
-        "total_units": total_units,
-        "chart_labels": chart_labels,
-        "chart_values": chart_values,
-        "rows": rows,
-    }
 
 
 def _add_location_dialog():
