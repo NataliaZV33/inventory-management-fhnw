@@ -6,6 +6,7 @@ from app.data_access.dao import ProductDAO, CategoryDAO, StorageLocationDAO
 from app.services.product_services import ProductServices
 from app.services.category_services import CategoryServices
 from app.services.location_services import LocationServices
+from app.views.auth_state import current_user
 
 from .layout import render_shell
 
@@ -173,7 +174,7 @@ def products_page() -> None:
             
             try:
                 with get_session() as session:
-                    product_service.update_product(session, row["product_id"], data)
+                    product_service.update_product(session, row["product_id"], data, user_id=current_user["user_id"])
                 ui.notify("Product updated", type="positive")
                 ui.navigate.reload()
             except ValueError as error:
@@ -382,7 +383,6 @@ def products_page() -> None:
   <q-select v-else dense emit-value map-options v-model="props.row.category_id"
             :options='{cat_options_json}'
             @update:model-value="$parent.$emit('save', {{row: props.row, field: 'category'}})" />
-</q-td>
 """,
                 )
 

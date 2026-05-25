@@ -3,104 +3,157 @@ from sqlmodel import Session
 from app.models import Product, StockMovement
 from app.data_access.dao import ProductDAO, CategoryDAO, StorageLocationDAO
 
+
 class ProductServices:
 
-	def get_by_category_id(self, session: Session, category_id: int) -> List[Product]:
-		"""
-		Get all products by category ID.
-		"""
-		return self.product_dao.get_by_category_id(session, category_id)
-	
-	def __init__(self, product_dao: ProductDAO, category_dao: CategoryDAO, location_dao: StorageLocationDAO):
-		self.product_dao = product_dao
-		self.category_dao = category_dao
-		self.location_dao = location_dao
+    def get_by_category_id(self, session: Session, category_id: int) -> List[Product]:
+        """
+        Get all products by category ID.
+        """
+        return self.product_dao.get_by_category_id(session, category_id)
 
-	def create_product(self, session: Session, product_data: dict) -> Product:
-		"""
-		Create a new product after validating category and location.
-		"""
-		category = self.category_dao.get(session, product_data['category_id'])
-		if not category:
-			raise ValueError("Category not found")
-		location = self.location_dao.get(session, product_data['storage_location_id'])
-		if not location:
-			raise ValueError("Storage location not found")
-		product = Product(**product_data)
-		created_product = self.product_dao.create(session, product)
-		
+    def __init__(
+        self,
+        product_dao: ProductDAO,
+        category_dao: CategoryDAO,
+        location_dao: StorageLocationDAO,
+    ):
+        self.product_dao = product_dao
+        self.category_dao = category_dao
+        self.location_dao = location_dao
 
-		movement = StockMovement(
-    		product_id=created_product.product_id,
-    		user_id=3,
-    		quantity=created_product.quantity,
-    		movement_type="create",
-    		note="Product created"
-		)
+    def create_product(self, session: Session, product_data: dict) -> Product:
+        """
+        Create a new product after validating category and location.
+        """
+        category = self.category_dao.get(session, product_data["category_id"])
+        if not category:
+            raise ValueError("Category not found")
+        location = self.location_dao.get(session, product_data["storage_location_id"])
+        if not location:
+            raise ValueError("Storage location not found")
+        product = Product(**product_data)
+        created_product = self.product_dao.create(session, product)
 
-		session.add(movement)
-		session.commit()
+        movement = StockMovement(
+            product_id=created_product.product_id,
+            user_id=3,
+            quantity=created_product.quantity,
+            movement_type="create",
+            note="Product created",
+        )
 
-		return created_product
+        session.add(movement)
+        session.commit()
 
-	def get_product(self, session: Session, product_id: int) -> Product:
-		"""
-		Get a single product by its ID.
-		"""
-		product = self.product_dao.get(session, product_id)
-		if not product:
-			raise ValueError("Product not found")
-		return product
+        return created_product
 
-	def get_all_products(self, session: Session) -> List[Product]:
-		"""
-		Get all products from the database.
-		"""
-		return self.product_dao.get_all(session)
+    def get_product(self, session: Session, product_id: int) -> Product:
+        """
+        Get a single product by its ID.
+        """
+        product = self.product_dao.get(session, product_id)
+        if not product:
+            raise ValueError("Product not found")
+        return product
 
-	def update_product(self, session: Session, product_id: int, data: dict) -> Product:
-		"""
-		Update a product by its ID.
-		"""
-		product = self.product_dao.update(session, product_id, data)
-		if not product:
-			raise ValueError("Product not found")
-		return product
+    def get_all_products(self, session: Session) -> List[Product]:
+        """
+        Get all products from the database.
+        """
+        return self.product_dao.get_all(session)
 
-	def delete_product(self, session: Session, product_id: int) -> bool:
-		"""
-		Delete a product by its ID.
-		"""
-		result = self.product_dao.delete(session, product_id)
-		if not result:
-			raise ValueError("Product not found")
-		return result
+    def update_product(
+        self, session: Session, product_id: int, data: dict, user_id: int = 1
+    ) -> Product:
+        old_product = self.product_dao.get(session, product_id)
+        if not old_product:
+            raise ValueError("Product not found")
 
-	def check_availability(self, session: Session, product_id: int) -> bool:
-		"""
-		Check if the product is available (quantity > 0 and status is active).
-		"""
-		product = self.product_dao.get(session, product_id)
-		if not product:
-			raise ValueError("Product not found")
-		return product.quantity > 0 and product.status == "active"
+        old_quantity = old_product.quantity
+        old_location_id = old_product.storage_location_id
+        old_category_id = old_product.category_id
 
-	def get_product_details(self, session: Session, product_id: int) -> dict:
-		"""
-		Get detailed information about a product, including category and location.
-		"""
-		product = self.product_dao.get(session, product_id)
-		if not product:
-			raise ValueError("Product not found")
-		category = self.category_dao.get(session, product.category_id)
-		location = self.location_dao.get(session, product.storage_location_id)
-		return {
-			"product_id": product.product_id,
-			"name": product.name,
-			"description": product.description,
-			"quantity": product.quantity,
-			"minimum_stock": product.minimum_stock,
-			"status": product.status,
-			"category": category.name if category else None,
-			"storage_location": location.name if location else None
-		}
+        product = self.product_dao.update(session, product_id, data)
+        if not product:
+            raise ValueError("Product not found")
+
+        if "quantity" in data and int(data["quantity"]) != int(old_quantity):
+            difference = abs(int(data["quantity"]) - int(old_quantity))
+
+            movement = StockMovement(
+                product_id=product.product_id,
+                user_id=user_id,
+                quantity=difference,
+                movement_type="update",
+                note=f"Quantity changed from {old_quantity} to {data['quantity']}",
+            )
+            session.add(movement)
+            session.commit()
+
+        elif "storage_location_id" in data and int(data["storage_location_id"]) != int(
+            old_location_id
+        ):
+            movement = StockMovement(
+                product_id=product.product_id,
+                user_id=user_id,
+                quantity=product.quantity,
+                movement_type="move",
+                note=f"Location changed from {old_location_id} to {data['storage_location_id']}",
+            )
+            session.add(movement)
+            session.commit()
+        elif "category_id" in data and int(data["category_id"]) != int(old_category_id):
+
+            movement = StockMovement(
+                product_id=product.product_id,
+                user_id=user_id,
+                quantity=product.quantity,
+                movement_type="category_update",
+                note=f"Category changed from {old_category_id} to {data['category_id']}"
+            )
+
+            session.add(movement)
+            session.commit()
+            
+
+
+        return product
+
+    def delete_product(self, session: Session, product_id: int) -> bool:
+        """
+        Delete a product by its ID.
+        """
+        result = self.product_dao.delete(session, product_id)
+        if not result:
+            raise ValueError("Product not found")
+        return result
+
+    def check_availability(self, session: Session, product_id: int) -> bool:
+        """
+        Check if the product is available (quantity > 0 and status is active).
+        """
+        product = self.product_dao.get(session, product_id)
+        if not product:
+            raise ValueError("Product not found")
+        return product.quantity > 0 and product.status == "active"
+
+    def get_product_details(self, session: Session, product_id: int) -> dict:
+        """
+        Get detailed information about a product, including category and location.
+        """
+        product = self.product_dao.get(session, product_id)
+        if not product:
+            raise ValueError("Product not found")
+        category = self.category_dao.get(session, product.category_id)
+        location = self.location_dao.get(session, product.storage_location_id)
+        return {
+            "product_id": product.product_id,
+            "name": product.name,
+            "description": product.description,
+            "quantity": product.quantity,
+            "minimum_stock": product.minimum_stock,
+            "status": product.status,
+            "category": category.name if category else None,
+            "storage_location": location.name if location else None,
+        }
