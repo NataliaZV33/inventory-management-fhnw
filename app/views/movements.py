@@ -1,59 +1,49 @@
 from nicegui import ui
 
 from app.data_access.db import engine, get_session
-from app.data_access.dao import ProductDAO, UserDAO, StockMovementDAO, StorageLocationDAO, CategoryDAO
+from app.data_access.dao import (
+    ProductDAO,
+    UserDAO,
+    StockMovementDAO,
+    StorageLocationDAO,
+    CategoryDAO,
+)
 from app.services.movement_services import MovementService
 
 from .layout import render_shell
 
 
+movement_service = MovementService(
+    ProductDAO(engine),
+    UserDAO(engine),
+    StockMovementDAO(engine),
+    StorageLocationDAO(engine),
+    CategoryDAO(engine),
+)
+
+
 def _build_rows() -> list[dict]:
-    product_dao = ProductDAO(engine)
-    user_dao = UserDAO(engine)
-    movement_dao = StockMovementDAO(engine)
-    location_dao = StorageLocationDAO(engine)
-    category_dao = CategoryDAO(engine)
-
-    movement_service = MovementService(
-        product_dao,
-        user_dao,
-        movement_dao,
-        location_dao,
-    )
-
     with get_session() as session:
-        movements = movement_service.get_all_movements(session)
+        return movement_service.get_movement_rows(session)
 
-        rows: list[dict] = []
 
-        for movement in sorted(
-            movements,
-            key=lambda item: item.timestamp,
-            reverse=True,
-        ):
-            product = product_dao.get(session, movement.product_id)
-            user = user_dao.get(session, movement.user_id)
-
-            category = None
-            if product:
-                category = category_dao.get(session, product.category_id)
-
-            rows.append(
-                {
-                    "movement_id": movement.movement_id,
-                    "product_id": movement.product_id,
-                    "product": product.name if product else "-",
-                    "category_id": product.category_id if product else None,
-                    "category": category.name if category else "-",
-                    "user_id": movement.user_id,
-                    "user": user.name if user else "-",
-                    "quantity": movement.quantity,
-                    "note": movement.note or "",
-                    "timestamp": movement.timestamp.strftime("%Y-%m-%d %H:%M"),
-                }
+def _stat_card(title: str, value: str, icon: str, icon_color: str):
+    with ui.card().classes(
+        "rounded-2xl shadow-sm p-3 bg-white min-w-[160px] flex-1"
+    ):
+        with ui.row().classes("items-center gap-2"):
+            ui.icon(icon).classes(
+                f"text-2xl {icon_color}"
             )
 
-    return rows
+            with ui.column().classes("gap-0"):
+                ui.label(value).classes(
+                    "text-xl font-bold text-[#0f172a] leading-none"
+                )
+
+                ui.label(title).classes(
+                    "text-xs text-[#667085]"
+                )
 
 
 @ui.page("/movements")
@@ -61,18 +51,7 @@ def movements_page() -> None:
     def content() -> None:
         all_rows = _build_rows()
 
-        product_dao = ProductDAO(engine)
-        user_dao = UserDAO(engine)
-        movement_dao = StockMovementDAO(engine)
-        location_dao = StorageLocationDAO(engine)
         category_dao = CategoryDAO(engine)
-
-        movement_service = MovementService(
-            product_dao,
-            user_dao,
-            movement_dao,
-            location_dao,
-        )
 
         with get_session() as session:
             categories = category_dao.get_all(session)
@@ -136,10 +115,12 @@ def movements_page() -> None:
 
             dialog.open()
 
-        total_movements = len(all_rows)
-        total_quantity = sum(int(row["quantity"]) for row in all_rows)
-        product_count = len({row["product_id"] for row in all_rows})
-        user_count = len({row["user_id"] for row in all_rows})
+        statistics = movement_service.get_movement_statistics(all_rows)
+
+        total_movements = statistics["total_movements"]
+        total_quantity = statistics["total_quantity"]
+        product_count = statistics["product_count"]
+        user_count = statistics["user_count"]
 
         search_value = {"value": ""}
         category_filter_value = {"value": "all"}
@@ -148,36 +129,11 @@ def movements_page() -> None:
         table_count_label = None
 
         def get_filtered_rows() -> list[dict]:
-            text = search_value["value"].strip().lower()
-            selected_category = category_filter_value["value"]
-
-            filtered: list[dict] = []
-
-            for row in all_rows:
-                if (
-                    selected_category != "all"
-                    and str(row["category_id"]) != str(selected_category)
-                ):
-                    continue
-
-                if text:
-                    haystack = " ".join(
-                        [
-                            str(row.get("movement_id", "")),
-                            str(row.get("product", "")),
-                            str(row.get("category", "")),
-                            str(row.get("user", "")),
-                            str(row.get("note", "")),
-                            str(row.get("timestamp", "")),
-                        ]
-                    ).lower()
-
-                    if text not in haystack:
-                        continue
-
-                filtered.append(row)
-
-            return filtered
+            return movement_service.filter_movement_rows(
+                all_rows,
+                search_value["value"],
+                category_filter_value["value"],
+            )
 
         def refresh_table() -> None:
             filtered = get_filtered_rows()
@@ -193,38 +149,31 @@ def movements_page() -> None:
 
         with ui.column().classes("w-full gap-5"):
 
-
-            with ui.row().classes("w-full gap-4 no-wrap"):
-                stat_cards = [
-                    ("swap_horiz", "Total Movements", str(total_movements), "text-blue-600"),
-                    ("inventory_2", "Products Moved", str(product_count), "text-emerald-600"),
-                    ("group", "Users", str(user_count), "text-purple-600"),
-                    ("numbers", "Total Quantity", str(total_quantity), "text-amber-600"),
-                ]
-
-                for icon_name, label_text, value_text, icon_style in stat_cards:
-                    with ui.card().classes(
-                        "w-full rounded-2xl p-4 shadow-sm border border-gray-100"
-                    ):
-                        with ui.row().classes("w-full items-center justify-between"):
-                            with ui.row().classes("items-center gap-3"):
-                                with ui.card().classes(
-                                    f"w-10 h-10 rounded-xl shadow-none {icon_style} flex items-center justify-center"
-                                ):
-                                    ui.icon(icon_name).classes("text-2xl")
-
-                                with ui.column().classes("gap-0"):
-                                    ui.label(value_text).classes(
-                                        "text-2xl font-bold text-slate-900"
-                                    )
-
-                                    ui.label(label_text).classes(
-                                        "text-xs text-slate-500"
-                                    )
-
-                            ui.icon("north_east").classes(
-                                "text-slate-400 text-sm"
-                            )
+            with ui.row().classes("w-full gap-4 flex-wrap"):
+                _stat_card(
+                    "Total Movements",
+                    str(total_movements),
+                    "swap_horiz",
+                    "text-blue-600",
+                )
+                _stat_card(
+                    "Products Moved",
+                    str(product_count),
+                    "inventory_2",
+                    "text-emerald-600",
+                )
+                _stat_card(
+                    "Users",
+                    str(user_count),
+                    "group",
+                    "text-purple-600",
+                )
+                _stat_card(
+                    "Total Quantity",
+                    str(total_quantity),
+                    "numbers",
+                    "text-amber-600",
+                )
 
             with ui.card().classes(
                 "w-full rounded-2xl p-4 shadow-sm border border-gray-100"
