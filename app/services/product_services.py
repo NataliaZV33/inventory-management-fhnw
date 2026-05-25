@@ -1,6 +1,6 @@
 from typing import List
 from sqlmodel import Session
-from app.models import Product
+from app.models import Product, StockMovement
 from app.data_access.dao import ProductDAO, CategoryDAO, StorageLocationDAO
 
 class ProductServices:
@@ -27,7 +27,21 @@ class ProductServices:
 		if not location:
 			raise ValueError("Storage location not found")
 		product = Product(**product_data)
-		return self.product_dao.create(session, product)
+		created_product = self.product_dao.create(session, product)
+		
+
+		movement = StockMovement(
+    		product_id=created_product.product_id,
+    		user_id=3,
+    		quantity=created_product.quantity,
+    		movement_type="create",
+    		note="Product created"
+		)
+
+		session.add(movement)
+		session.commit()
+
+		return created_product
 
 	def get_product(self, session: Session, product_id: int) -> Product:
 		"""
