@@ -42,13 +42,14 @@ def _add_location_dialog():
                         {
                             "name": name_input.value,
                             "shelf_number": shelf_input.value,
-                        
                         },
                     )
+
                     ui.notify(
                         "Location created successfully",
                         color="green",
                     )
+
                     dialog.close()
                     ui.navigate.to("/locations")
 
@@ -216,10 +217,36 @@ def locations_page() -> None:
         data = _load_location_data()
         is_admin = _get_user_role() == "admin"
 
+        if is_admin:
+            ui.button(
+                "ADD LOCATION",
+                icon="add",
+                on_click=_add_location_dialog,
+            ).props(
+                "unelevated"
+            ).classes(
+                "bg-blue-500 text-white rounded-lg px-3 py-1.5 text-sm mb-4"
+            )
         ui.add_css("""
+                   
+            
         .q-table tbody tr:hover {
             background-color: #f5f8ff;
             transition: 0.2s;
+        }
+
+        .locations-table .q-table th {
+            text-align: center;
+        }
+
+        .locations-table .q-table td {
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .locations-table .q-table td:first-child,
+        .locations-table .q-table th:first-child {
+            text-align: center;
         }
         """)
 
@@ -255,265 +282,194 @@ def locations_page() -> None:
             _stat_card(
                 "Total Units",
                 str(data["total_units"]),
-                "monitoring",
+                "inventory",
                 "text-blue-500",
             )
 
-        with ui.row().classes(
-            "w-full gap-6 flex-wrap items-start mt-6"
+        with ui.card().classes(
+            "w-full rounded-3xl p-6 shadow-sm mt-6"
         ):
-            with ui.card().classes(
-                "flex-1 min-w-[420px] rounded-3xl p-6 shadow-sm"
-            ):
-                ui.label("Location Overview").classes(
-                    "text-xl font-semibold text-gray-900"
-                )
-
-                ui.label(
-                    "Stock distribution by storage location"
-                ).classes(
-                    "text-sm text-gray-500 mb-4"
-                )
-
-                if not data["chart_values"]:
-                    ui.label("No location data available.").classes(
-                        "text-gray-500"
-                    )
-                else:
-                    ui.echart({
-                        "tooltip": {
-                            "trigger": "axis"
-                        },
-                        "xAxis": {
-                            "type": "category",
-                            "data": data["chart_labels"],
-                        },
-                        "yAxis": {
-                            "type": "value"
-                        },
-                        "series": [
-                            {
-                                "name": "Units",
-                                "type": "bar",
-                                "data": data["chart_values"],
-                                "itemStyle": {
-                                    "color": "#4f73df"
-                                },
-                            }
-                        ],
-                    }).classes("w-full h-96")
+            with ui.row().classes(
+                "w-full items-center justify-between"
+            ):            ui.separator().classes("my-4")
 
             with ui.card().classes(
-                "flex-[2] min-w-[520px] rounded-3xl p-6 shadow-sm"
+                "w-full rounded-2xl p-4 shadow-sm mb-4"
             ):
                 with ui.row().classes(
-                    "w-full items-center justify-between"
+                    "w-full items-center gap-3"
                 ):
-                    with ui.column().classes("gap-0"):
-                        ui.label("All Locations").classes(
-                            "text-xl font-semibold text-gray-900"
-                        )
 
-                        ui.label(
-                            "Overview of shelves and stored products"
-                        ).classes(
-                            "text-sm text-gray-500"
-                        )
+                    search = ui.input(
+                        placeholder="Search locations..."
+                    ).props(
+                        "outlined dense clearable"
+                    ).classes(
+                        "flex-1"
+                    )
 
-                    if is_admin:
-                        ui.button(
-                            "+ Add Location",
-                            on_click=_add_location_dialog,
-                        ).props(
-                            "unelevated"
-                        ).classes(
-                            "bg-blue-500 text-white rounded-xl px-4 py-2"
-                        )
+                    utilization_filter = ui.select(
+                        ["All Utilization", "Low", "Medium", "High"],
+                        value="All Utilization",
+                    ).props(
+                        "outlined dense"
+                    ).classes(
+                        "w-48"
+                    )
 
-                ui.separator().classes("my-4")
+                    products_filter = ui.select(
+                        ["All Locations", "Empty", "With Products"],
+                        value="All Locations",
+                    ).props(
+                        "outlined dense"
+                    ).classes(
+                        "w-48"
+                    )
 
-                search = ui.input(
-                    "Search locations",
-                    placeholder="Search by name, shelf or status...",
-                ).props(
-                    "outlined dense clearable"
-                ).classes("w-full mb-4")
+                    ui.button(
+                        "RESET",
+                        icon="refresh",
+                        on_click=lambda: (
+                            setattr(search, "value", ""),
+                            setattr(utilization_filter, "value", "All Utilization"),
+                            setattr(products_filter, "value", "All Locations"),
+                        ),
+                    ).props(
+                        "flat"
+                    ).classes(
+                        "text-blue-500"
+                    )
 
-                columns = [
-                    {
-                        "name": "id",
-                        "label": "ID",
-                        "field": "id",
-                    },
-                    {
-                        "name": "name",
-                        "label": "Location Name",
-                        "field": "name",
-                    },
-                    {
-                        "name": "shelf",
-                        "label": "Shelf",
-                        "field": "shelf",
-                    },
-                    {
-                        "name": "products",
-                        "label": "Products",
-                        "field": "products",
-                    },
-                    {
-                        "name": "units",
-                        "label": "Units",
-                        "field": "units",
-                    },
-                    {
-                        "name": "status",
-                        "label": "Status",
-                        "field": "status",
-                    },
-                    {
-                        "name": "utilization",
-                        "label": "Utilization",
-                        "field": "utilization",
-                    },
-                ]
+            columns = [
+                {
+                    "name": "id",
+                    "label": "ID",
+                    "field": "id",
+                    "align": "center",
+                },
+                {
+                    "name": "name",
+                    "label": "Location Name",
+                    "field": "name",
+                    "align": "center",
+                },
+                {
+                    "name": "products",
+                    "label": "Products",
+                    "field": "products",
+                    "align": "center",
+                },
+                {
+                    "name": "units",
+                    "label": "Units",
+                    "field": "units",
+                    "align": "center",
+                },
+                {
+                    "name": "status",
+                    "label": "Status",
+                    "field": "status",
+                    "align": "center",
+                },
+                {
+                    "name": "utilization",
+                    "label": "Utilization",
+                    "field": "utilization",
+                    "align": "center",
+                },
+            ]
 
-                if is_admin:
-                    columns.append({
-                        "name": "actions",
-                        "label": "Actions",
-                        "field": "actions",
-                    })
+            if is_admin:
+                columns.append({
+                    "name": "actions",
+                    "label": "Actions",
+                    "field": "actions",
+                    "align": "center",
+                })
 
-                table = ui.table(
-                    columns=columns,
-                    rows=data["rows"],
-                    row_key="id",
-                ).classes("w-full")
+            table = ui.table(
+                columns=columns,
+                rows=data["rows"],
+                row_key="id",
+                pagination=8,
+            ).classes("w-full locations-table")
 
-                table.props("flat bordered separator=horizontal")
-                search.bind_value(table, "filter")
+            table.props("flat bordered separator=horizontal")
+            search.bind_value(table, "filter")
 
-                table.add_slot(
-                    "body-cell-status",
-                    """
-                    <q-td :props="props">
-                        <q-badge
-                            :color="props.row.status === 'Active'
-                                ? 'positive'
-                                : 'orange'"
-                            text-color="white"
+            table.add_slot(
+                "body-cell-status",
+                """
+                <q-td :props="props" class="text-center">
+                    <q-badge
+                        :color="props.row.status === 'Active'
+                            ? 'positive'
+                            : 'grey'"
+                        text-color="white"
+                        rounded
+                    >
+                        {{ props.row.status }}
+                    </q-badge>
+                </q-td>
+                """,
+            )
+
+            table.add_slot(
+                "body-cell-utilization",
+                """
+                <q-td :props="props" class="text-center">
+                    <div class="row items-center justify-center no-wrap" style="gap: 10px;">
+                        <span style="width: 42px; text-align: right;">
+                            {{ props.row.utilization }}%
+                        </span>
+
+                        <q-linear-progress
+                            size="10px"
+                            :value="props.row.utilization / 100"
+                            color="blue"
                             rounded
-                        >
-                            {{ props.row.status }}
-                        </q-badge>
-                    </q-td>
-                    """,
-                )
+                            style="width: 110px;"
+                        />
+                    </div>
+                </q-td>
+                """,
+            )
 
+            if is_admin:
                 table.add_slot(
-                    "body-cell-utilization",
+                    "body-cell-actions",
                     """
-                    <q-td :props="props">
-                        <div class="row items-center no-wrap" style="gap: 10px;">
-                            <span style="min-width: 38px;">
-                                {{ props.row.utilization }}%
-                            </span>
+                    <q-td :props="props" class="text-center">
+                        <q-btn
+                            dense
+                            flat
+                            icon="edit"
+                            color="primary"
+                            title="Edit location"
+                            @click="$parent.$emit('edit-location', props.row.id)"
+                        />
 
-                            <q-linear-progress
-                                size="10px"
-                                :value="props.row.utilization / 100"
-                                color="blue"
-                                rounded
-                                style="width: 90px;"
-                            />
-                        </div>
+                        <q-btn
+                            dense
+                            flat
+                            icon="delete"
+                            color="negative"
+                            title="Delete location"
+                            @click="$parent.$emit('delete-location', props.row.id)"
+                        />
                     </q-td>
                     """,
                 )
 
-                if is_admin:
-                    table.add_slot(
-                        "body-cell-actions",
-                        """
-                        <q-td :props="props">
-                            <q-btn
-                                dense
-                                flat
-                                icon="edit"
-                                color="primary"
-                                title="Edit location"
-                                @click="$parent.$emit('edit-location', props.row.id)"
-                            />
+                table.on(
+                    "edit-location",
+                    lambda e: _edit_location_dialog(e.args),
+                )
 
-                            <q-btn
-                                dense
-                                flat
-                                icon="delete"
-                                color="negative"
-                                title="Delete location"
-                                @click="$parent.$emit('delete-location', props.row.id)"
-                            />
-                        </q-td>
-                        """,
-                    )
-
-                    table.on(
-                        "edit-location",
-                        lambda e: _edit_location_dialog(e.args),
-                    )
-
-                    table.on(
-                        "delete-location",
-                        lambda e: _confirm_delete_location(e.args),
-                    )
-
-        with ui.card().classes(
-            "rounded-3xl p-6 shadow-sm mt-6 w-full"
-        ):
-            ui.label("Location Summary").classes(
-                "text-2xl font-semibold text-gray-900"
-            )
-
-            ui.label(
-                "Overview of storage utilization and access permissions."
-            ).classes(
-                "text-sm text-gray-500 mt-1 mb-5"
-            )
-
-            with ui.row().classes("w-full gap-8 flex-wrap"):
-                with ui.column().classes("gap-1"):
-                    ui.label("Storage Usage").classes(
-                        "text-lg font-semibold text-blue-600"
-                    )
-
-                    ui.label(
-                        f"Active locations: {data['active_locations']}"
-                    ).classes("text-gray-700")
-
-                    ui.label(
-                        f"Empty locations: {data['empty_locations']}"
-                    ).classes("text-gray-700")
-
-                    ui.label(
-                        f"Total stored units: {data['total_units']}"
-                    ).classes("text-gray-700")
-
-                with ui.column().classes("gap-1"):
-                    ui.label("Permissions").classes(
-                        "text-lg font-semibold text-green-600"
-                    )
-
-                    ui.label(
-                        "Admins can add, edit and delete locations."
-                    ).classes("text-gray-700")
-
-                    ui.label(
-                        "Staff users can only view location data."
-                    ).classes("text-gray-700")
-
-                    ui.label(
-                        "Locations with assigned products cannot be deleted."
-                    ).classes("text-gray-700")
+                table.on(
+                    "delete-location",
+                    lambda e: _confirm_delete_location(e.args),
+                )
 
     render_shell(
         "Locations",

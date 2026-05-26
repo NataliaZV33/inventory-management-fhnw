@@ -121,13 +121,13 @@ class LocationServices:
                 "shelf": location.shelf_number or "-",
                 "products": products_in_location,
                 "units": units,
-                "status": "Active" if products_in_location > 0 else "Empty",
+                "status": "Stored" if products_in_location > 0 else "Empty",
                 "utilization": min(units * 5, 100),
             })
 
         active_count = len([
             row for row in rows
-            if row["status"] == "Active"
+            if row["status"] == "Stored"
         ])
 
         empty_count = len([
