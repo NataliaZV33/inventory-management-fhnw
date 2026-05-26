@@ -22,7 +22,7 @@ class ProductServices:
         self.category_dao = category_dao
         self.location_dao = location_dao
 
-    def create_product(self, session: Session, product_data: dict) -> Product:
+    def create_product(self, session: Session, product_data: dict, user_id: int = 1) -> Product:
         """
         Create a new product after validating category and location.
         """
@@ -37,7 +37,7 @@ class ProductServices:
 
         movement = StockMovement(
             product_id=created_product.product_id,
-            user_id=3,
+            user_id=user_id,
             quantity=created_product.quantity,
             movement_type="create",
             note="Product created",

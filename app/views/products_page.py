@@ -132,7 +132,7 @@ def products_page() -> None:
                         }
                         try:
                             with get_session() as session:
-                                product_service.create_product(session, data)
+                                product_service.create_product(session, data, user_id=current_user["user_id"])
 
                             ui.notify("Product created", type="positive")
                             dialog.close()
