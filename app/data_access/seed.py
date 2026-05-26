@@ -2,13 +2,20 @@ import hashlib
 
 from app.data_access.db import get_session, create_db_and_tables
 from app.models import Category, StorageLocation, User, Product
+from sqlmodel import select
 
 
 def seed_database():
     create_db_and_tables()
 
     with get_session() as session:
+        existing_category = session.exec(select(Category)).first()
+        existing_user = session.exec(select(User)).first()
+        existing_location = session.exec(select(StorageLocation)).first()
 
+        if existing_category or existing_user or existing_location:
+            print("Seed data already exists. Skipping seed.")
+            return
         # 📦 Categories
         electronics = Category(name="Electronics", type="sale")
         office = Category(name="Office", type="sale")

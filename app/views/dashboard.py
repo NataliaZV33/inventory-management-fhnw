@@ -1,120 +1,36 @@
 from nicegui import ui
+
 from app.data_access.db import engine, get_session
-from app.services import *
 from app.data_access.dao import *
+from app.services import *
+from app.services.dashboard_services import DashboardService
+
 from .layout import render_shell
 
 
-def _load_dashboard_data() -> dict:
-    product_service = ProductServices(
+dashboard_service = DashboardService(
+    ProductServices(
         ProductDAO(engine),
         CategoryDAO(engine),
         StorageLocationDAO(engine),
-    )
-    category_service = CategoryServices(CategoryDAO(engine), ProductDAO(engine))
-    location_service = LocationServices(StorageLocationDAO(engine))
-    user_service = UserService(UserDAO(engine))
-    movement_service = MovementService(
+    ),
+    CategoryServices(
+        CategoryDAO(engine),
+        ProductDAO(engine),
+    ),
+    LocationServices(
+        StorageLocationDAO(engine),
+    ),
+    UserService(
+        UserDAO(engine),
+    ),
+    MovementService(
         ProductDAO(engine),
         UserDAO(engine),
         StockMovementDAO(engine),
         StorageLocationDAO(engine),
-    )
-
-    with get_session() as session:
-        products = product_service.get_all_products(session)
-        categories = category_service.get_all_categories(session)
-        locations = location_service.get_all_storage_locations(session)
-        users = user_service.get_all_users(session)
-        movements = movement_service.get_all_movements(session)
-
-        product_names = {
-            product.product_id: product.name for product in products
-        }
-
-        user_names = {
-            user.user_id: user.name for user in users
-        }
-
-    low_stock_products = [
-        product for product in products
-        if product.quantity <= product.minimum_stock
-    ][:5]
-
-    recent_movements = sorted(
-        movements,
-        key=lambda item: item.timestamp,
-        reverse=True,
-    )[:5]
-
-    category_names = {
-        category.category_id: category.name
-        for category in categories
-    }
-
-    category_count = {}
-
-    for product in products:
-        category_name = category_names.get(product.category_id, "Unknown")
-        category_count[category_name] = category_count.get(category_name, 0) + 1
-
-    category_chart_data = [
-        {
-            "name": category_name,
-            "value": count,
-        }
-        for category_name, count in category_count.items()
-    ]
-
-    stock_by_location = {}
-
-    for product in products:
-        location_id = product.storage_location_id
-
-        stock_by_location[location_id] = (
-            stock_by_location.get(location_id, 0)
-            + product.quantity
-        )
-
-    location_names = []
-    location_units = []
-
-    for location in locations:
-        location_names.append(location.name)
-
-        location_units.append(
-            stock_by_location.get(
-                location.storage_location_id,
-                0,
-            )
-        )
-
-    return {
-        "total_products": len(products),
-        "total_quantity": sum(product.quantity for product in products),
-        "low_stock": len(low_stock_products),
-        "total_movements": len(movements),
-        "categories": len(categories),
-        "locations": len(locations),
-        "users": len(users),
-        "low_stock_products": low_stock_products,
-        "category_chart_data": category_chart_data,
-        "location_names": location_names,
-        "location_units": location_units,
-        "recent_movements": [
-            {
-                "movement_id": movement.movement_id,
-                "product": product_names.get(movement.product_id, "-"),
-                "user": user_names.get(movement.user_id, "-"),
-                "quantity": movement.quantity,
-                "movement_type": movement.movement_type,
-                "timestamp": movement.timestamp.strftime("%d.%m.%Y %H:%M")
-                if movement.timestamp
-                else "-",
-            }
-            for movement in recent_movements
-        ],
-    }
+    ),
+)
 
 
 def _stat_card(title: str, value: str, icon: str, icon_color: str):
@@ -138,7 +54,8 @@ def _stat_card(title: str, value: str, icon: str, icon_color: str):
 
 @ui.page("/dashboard")
 def dashboard_page() -> None:
-    data = _load_dashboard_data()
+    with get_session() as session:
+        data = dashboard_service.get_dashboard_data(session)
 
     def content() -> None:
         with ui.row().classes("w-full gap-4 flex-wrap"):
@@ -331,9 +248,7 @@ def dashboard_page() -> None:
                 "flex-1 min-w-[420px] h-[430px] rounded-3xl p-6 shadow-sm"
             ):
                 ui.label("Stock by Location").classes(
-                    "text-xl font-semibold text-gray-900"
-                ).classes(
-                    "text-sm text-gray-500 mb-4"
+                    "text-xl font-semibold text-gray-900 mb-4"
                 )
 
                 if not data["location_units"]:
