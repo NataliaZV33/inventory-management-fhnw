@@ -16,17 +16,29 @@ class LocationServices:
 
     def create_location(self, session: Session, location_data: dict) -> StorageLocation:
         name = str(location_data.get("name") or "").strip()
-        shelf_number = str(location_data.get("shelf_number") or "").strip()
-
+        shelf_number = str(
+            location_data.get("shelf_number") or ""
+            ).strip()
         if not name:
-            raise ValueError("Location name is required")
-
+            raise ValueError(
+               "Location name is required"
+            )
+        existing_locations = self.location_dao.get_all(session)
+        if any(
+            location.name.lower() == name.lower()
+            for location in existing_locations
+        ):
+            raise ValueError(
+                "Location name already exists"
+            )
         location = StorageLocation(
             name=name,
             shelf_number=shelf_number or None,
         )
-
-        return self.location_dao.create(session, location)
+        return self.location_dao.create(
+            session,
+            location,
+        )
 
     def get_location(self, session: Session, location_id: int) -> StorageLocation:
         location = self.location_dao.get(session, location_id)

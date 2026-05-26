@@ -46,16 +46,22 @@ class UserService:
 
         name = str(name or "").strip()
         password = str(password or "").strip()
-
+        existing_users = self.user_dao.get_all(session)
+        if any(
+            user.name.lower() == name.lower()
+            for user in existing_users
+		):
+            raise ValueError(
+                "Username already exists"
+			)
         if not name:
             raise ValueError(
                 "Please enter a username."
-            )
-
+			)
         if not password:
             raise ValueError(
                 "Please enter a password."
-            )
+			)
 
         password_hash = hashlib.sha256(
             password.encode()
