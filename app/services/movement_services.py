@@ -66,6 +66,8 @@ class MovementService:
         ):
             product = self.product_dao.get(session, movement.product_id)
             user = self.user_dao.get(session, movement.user_id)
+            
+    
 
             category = None
             if product and self.category_dao:
@@ -174,10 +176,8 @@ class MovementService:
             "quantity": quantity,
             "movement_type": "move",
             "note": (
-                f"Moved from location "
-                f"{from_location_id} "
-                f"to location "
-                f"{to_location_id}"
+                f"Moved from {from_location.name} "
+                f"to {to_location.name}"
             ),
         }
 

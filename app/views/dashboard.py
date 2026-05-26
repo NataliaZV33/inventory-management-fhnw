@@ -261,11 +261,15 @@ def dashboard_page() -> None:
                             "trigger": "axis",
                         },
                         "xAxis": {
-                            "type": "category",
-                            "data": data["location_names"],
+                            "type": "value",
+                            "name": "Units",
+                            "nameLocation": "middle",
+                            "nameGap": 30,
+                            
                         },
                         "yAxis": {
-                            "type": "value",
+                            "type": "category",
+                            "data": data["location_names"],
                         },
                         "series": [
                             {

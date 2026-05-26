@@ -94,12 +94,17 @@ class ProductServices:
         elif "storage_location_id" in data and int(data["storage_location_id"]) != int(
             old_location_id
         ):
+            old_location = self.location_dao.get(session, old_location_id)
+            new_location = self.location_dao.get(session, data["storage_location_id"])
+            old_location_name = old_location.name if old_location else old_location_id
+            new_location_name = new_location.name if new_location else data["storage_location_id"]
+
             movement = StockMovement(
                 product_id=product.product_id,
                 user_id=user_id,
                 quantity=product.quantity,
                 movement_type="move",
-                note=f"Location changed from {old_location_id} to {data['storage_location_id']}",
+                note=f"Location changed from {old_location_name} to {new_location_name}",
             )
             session.add(movement)
             session.commit()
