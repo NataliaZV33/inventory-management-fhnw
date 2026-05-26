@@ -1,5 +1,6 @@
 from nicegui import ui
 from app.views.auth_state import current_user
+from app.views.dashboard import _stat_card
 
 from app.data_access.db import engine, get_session
 from app.data_access.dao import (
@@ -179,27 +180,6 @@ def _delete_location(location_id: int):
         except Exception as e:
             ui.notify(str(e), color="orange")
 
-
-def _stat_card(
-    title: str,
-    value: str,
-    icon: str,
-    icon_color: str,
-):
-    with ui.card().classes(
-        "flex-1 min-w-[180px] rounded-2xl p-4 shadow-sm"
-    ):
-        with ui.row().classes("items-center gap-3"):
-            ui.icon(icon).classes(f"text-2xl {icon_color}")
-
-            with ui.column().classes("gap-0"):
-                ui.label(value).classes(
-                    "text-2xl font-bold text-gray-900"
-                )
-
-                ui.label(title).classes(
-                    "text-sm text-gray-500"
-                )
 
 
 @ui.page("/locations")
