@@ -3,13 +3,11 @@ from app.views.auth_state import current_user
 
 from app.data_access.db import engine, get_session
 from app.data_access.dao import (
-    CategoryDAO,
     ProductDAO,
     StorageLocationDAO,
 )
 
 from app.services.location_services import LocationServices
-from app.services.product_services import ProductServices
 
 from .layout import render_shell
 
