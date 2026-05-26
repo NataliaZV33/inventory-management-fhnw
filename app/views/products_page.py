@@ -87,12 +87,19 @@ def products_page() -> None:
                         value="active",
                     ).classes("w-full")
                     def save_new() -> None:
+                        try:
+                            quantity_value = int(quantity.value)
+                            minimum_stock_value = int(minimum_stock.value)
+                        except (TypeError, ValueError):
+                            ui.notify("Quantity and minimum stock must contain only numbers", type="negative")
+                            return
+
                         data = {
                             "name": name.value,
                             "category_id": category.value,
                             "storage_location_id": location.value,
-                            "quantity": int(quantity.value),
-                            "minimum_stock": int(minimum_stock.value),
+                            "quantity": quantity_value,
+                            "minimum_stock": minimum_stock_value,
                             "status": status.value,
                         }
                         try:

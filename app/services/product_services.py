@@ -32,6 +32,19 @@ class ProductServices:
         location = self.location_dao.get(session, product_data["storage_location_id"])
         if not location:
             raise ValueError("Storage location not found")
+        
+        try:
+            quantity = int(product_data.get("quantity", 0))
+            minimum_stock = int(product_data.get("minimum_stock", 0))
+        except (TypeError, ValueError):
+            raise ValueError("Quantity and minimum stock must contain only numbers")
+        
+        if quantity < 0:
+            raise ValueError("Quantity cannot be negative")
+
+        if minimum_stock < 0:
+            raise ValueError("Minimum stock cannot be negative")
+        
         product = Product(**product_data)
         created_product = self.product_dao.create(session, product)
 
@@ -77,6 +90,18 @@ class ProductServices:
         product = self.product_dao.update(session, product_id, data)
         if not product:
             raise ValueError("Product not found")
+        
+        try:
+            quantity = int(data.get("quantity", 0))
+            minimum_stock = int(data.get("minimum_stock", 0))
+        except (TypeError, ValueError):
+            raise ValueError("Quantity and minimum stock must contain only numbers")
+        
+        if quantity < 0:
+            raise ValueError("Quantity cannot be negative")
+
+        if minimum_stock < 0:
+            raise ValueError("Minimum stock cannot be negative")
 
         if "quantity" in data and int(data["quantity"]) != int(old_quantity):
             difference = abs(int(data["quantity"]) - int(old_quantity))
