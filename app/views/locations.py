@@ -32,7 +32,6 @@ def _add_location_dialog():
         ui.label("Add New Location").classes("text-xl font-semibold")
 
         name_input = ui.input("Location name").classes("w-full")
-        shelf_input = ui.input("Shelf number").classes("w-full")
 
         def create_location():
             with get_session() as session:
@@ -41,7 +40,6 @@ def _add_location_dialog():
                         session,
                         {
                             "name": name_input.value,
-                            "shelf_number": shelf_input.value,
                         },
                     )
 
@@ -83,7 +81,6 @@ def _edit_location_dialog(location_id: int):
             return
 
         current_name = location.name
-        current_shelf = location.shelf_number or ""
 
     with ui.dialog() as dialog, ui.card().classes("p-6 w-96"):
         ui.label("Edit Location").classes("text-xl font-semibold")
@@ -91,11 +88,6 @@ def _edit_location_dialog(location_id: int):
         name_input = ui.input(
             "Location name",
             value=current_name,
-        ).classes("w-full")
-
-        shelf_input = ui.input(
-            "Shelf number",
-            value=current_shelf,
         ).classes("w-full")
 
         def save_location():
@@ -106,7 +98,6 @@ def _edit_location_dialog(location_id: int):
                         location_id,
                         {
                             "name": name_input.value,
-                            "shelf_number": shelf_input.value,
                         },
                     )
 
@@ -286,97 +277,37 @@ def locations_page() -> None:
                 "text-blue-500",
             )
 
-        with ui.card().classes(
-            "w-full rounded-3xl p-6 shadow-sm mt-6"
-        ):
-            with ui.row().classes(
-                "w-full items-center justify-between"
-            ):            ui.separator().classes("my-4")
+        with ui.card().classes("w-full rounded-3xl p-6 shadow-sm mt-6"):
+            ui.separator().classes("my-4")
 
-            with ui.card().classes(
-                "w-full rounded-2xl p-4 shadow-sm mb-4"
-            ):
-                with ui.row().classes(
-                    "w-full items-center gap-3"
-                ):
-
+            with ui.card().classes("w-full rounded-2xl p-4 shadow-sm mb-4"):
+                with ui.row().classes("w-full items-center gap-3"):
                     search = ui.input(
                         placeholder="Search locations..."
-                    ).props(
-                        "outlined dense clearable"
-                    ).classes(
-                        "flex-1"
-                    )
+                    ).props("outlined dense clearable").classes("flex-1")
 
                     utilization_filter = ui.select(
                         ["All Utilization", "Low", "Medium", "High"],
                         value="All Utilization",
-                    ).props(
-                        "outlined dense"
-                    ).classes(
-                        "w-48"
-                    )
+                    ).props("outlined dense").classes("w-48")
 
                     products_filter = ui.select(
                         ["All Locations", "Empty", "With Products"],
                         value="All Locations",
-                    ).props(
-                        "outlined dense"
-                    ).classes(
-                        "w-48"
-                    )
+                    ).props("outlined dense").classes("w-48")
 
-                    ui.button(
+                    reset_button = ui.button(
                         "RESET",
                         icon="refresh",
-                        on_click=lambda: (
-                            setattr(search, "value", ""),
-                            setattr(utilization_filter, "value", "All Utilization"),
-                            setattr(products_filter, "value", "All Locations"),
-                        ),
-                    ).props(
-                        "flat"
-                    ).classes(
-                        "text-blue-500"
-                    )
+                    ).props("flat").classes("text-blue-500")
 
             columns = [
-                {
-                    "name": "id",
-                    "label": "ID",
-                    "field": "id",
-                    "align": "center",
-                },
-                {
-                    "name": "name",
-                    "label": "Location Name",
-                    "field": "name",
-                    "align": "center",
-                },
-                {
-                    "name": "products",
-                    "label": "Products",
-                    "field": "products",
-                    "align": "center",
-                },
-                {
-                    "name": "units",
-                    "label": "Units",
-                    "field": "units",
-                    "align": "center",
-                },
-                {
-                    "name": "status",
-                    "label": "Status",
-                    "field": "status",
-                    "align": "center",
-                },
-                {
-                    "name": "utilization",
-                    "label": "Utilization",
-                    "field": "utilization",
-                    "align": "center",
-                },
+                {"name": "id", "label": "ID", "field": "id", "align": "center"},
+                {"name": "name", "label": "Location Name", "field": "name", "align": "center"},
+                {"name": "products", "label": "Products", "field": "products", "align": "center"},
+                {"name": "units", "label": "Units", "field": "units", "align": "center"},
+                {"name": "status", "label": "Status", "field": "status", "align": "center"},
+                {"name": "utilization", "label": "Utilization", "field": "utilization", "align": "center"},
             ]
 
             if is_admin:
@@ -387,32 +318,17 @@ def locations_page() -> None:
                     "align": "center",
                 })
 
+            all_rows = data["rows"]
+
             table = ui.table(
                 columns=columns,
-                rows=data["rows"],
+                rows=all_rows,
                 row_key="id",
                 pagination=8,
             ).classes("w-full locations-table")
 
             table.props("flat bordered separator=horizontal")
             search.bind_value(table, "filter")
-
-            table.add_slot(
-                "body-cell-status",
-                """
-                <q-td :props="props" class="text-center">
-                    <q-badge
-                        :color="props.row.status === 'Active'
-                            ? 'positive'
-                            : 'grey'"
-                        text-color="white"
-                        rounded
-                    >
-                        {{ props.row.status }}
-                    </q-badge>
-                </q-td>
-                """,
-            )
 
             table.add_slot(
                 "body-cell-utilization",
@@ -440,36 +356,48 @@ def locations_page() -> None:
                     "body-cell-actions",
                     """
                     <q-td :props="props" class="text-center">
-                        <q-btn
-                            dense
-                            flat
-                            icon="edit"
-                            color="primary"
-                            title="Edit location"
-                            @click="$parent.$emit('edit-location', props.row.id)"
-                        />
+                        <q-btn dense flat icon="edit" color="primary"
+                            @click="$parent.$emit('edit-location', props.row.id)" />
 
-                        <q-btn
-                            dense
-                            flat
-                            icon="delete"
-                            color="negative"
-                            title="Delete location"
-                            @click="$parent.$emit('delete-location', props.row.id)"
-                        />
+                        <q-btn dense flat icon="delete" color="negative"
+                            @click="$parent.$emit('delete-location', props.row.id)" />
                     </q-td>
                     """,
                 )
 
-                table.on(
-                    "edit-location",
-                    lambda e: _edit_location_dialog(e.args),
-                )
+                table.on("edit-location", lambda e: _edit_location_dialog(e.args))
+                table.on("delete-location", lambda e: _confirm_delete_location(e.args))
 
-                table.on(
-                    "delete-location",
-                    lambda e: _confirm_delete_location(e.args),
-                )
+            def apply_filters():
+                filtered = all_rows.copy()
+
+                if utilization_filter.value == "Low":
+                    filtered = [row for row in filtered if row["utilization"] < 30]
+                elif utilization_filter.value == "Medium":
+                    filtered = [row for row in filtered if 30 <= row["utilization"] <= 70]
+                elif utilization_filter.value == "High":
+                    filtered = [row for row in filtered if row["utilization"] > 70]
+
+                if products_filter.value == "Empty":
+                    filtered = [row for row in filtered if row["products"] == 0]
+                elif products_filter.value == "With Products":
+                    filtered = [row for row in filtered if row["products"] > 0]
+
+                table.rows = filtered
+                table.update()
+
+            utilization_filter.on("update:model-value", lambda _: apply_filters())
+            products_filter.on("update:model-value", lambda _: apply_filters())
+
+            reset_button.on(
+                "click",
+                lambda: (
+                    setattr(search, "value", ""),
+                    setattr(utilization_filter, "value", "All Utilization"),
+                    setattr(products_filter, "value", "All Locations"),
+                    apply_filters(),
+                ),
+            )
 
     render_shell(
         "Locations",
