@@ -17,6 +17,12 @@ class CategoryServices:
                 """
                 if not category_data.get("name"):
                         raise ValueError("Category name is required")
+                
+                existing_categories = self.category_dao.get_all(session)
+
+                for category in existing_categories:
+                        if category.name.lower().strip() == category_data["name"].lower().strip():
+                                raise ValueError("Category with this name already exists")
 
                 category = Category(**category_data)
 
@@ -55,6 +61,12 @@ class CategoryServices:
 
                 if "name" in data and not str(data["name"]).strip():
                         raise ValueError("Category name is required")
+                
+                existing_categories = self.category_dao.get_all(session)
+
+                for category in existing_categories:
+                        if category.name.lower().strip() == data["name"].lower().strip():
+                                raise ValueError("Category with this name already exists")
 
                 category = self.category_dao.update(
                         session,
