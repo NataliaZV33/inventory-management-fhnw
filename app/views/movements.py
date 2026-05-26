@@ -1,5 +1,5 @@
 from nicegui import ui
-
+from app.views.dashboard import _stat_card
 from app.data_access.db import engine, get_session
 from app.data_access.dao import (
     ProductDAO,
@@ -26,24 +26,6 @@ def _build_rows() -> list[dict]:
     with get_session() as session:
         return movement_service.get_movement_rows(session)
 
-
-def _stat_card(title: str, value: str, icon: str, icon_color: str):
-    with ui.card().classes(
-        "rounded-2xl shadow-sm p-3 bg-white min-w-[160px] flex-1"
-    ):
-        with ui.row().classes("items-center gap-2"):
-            ui.icon(icon).classes(
-                f"text-2xl {icon_color}"
-            )
-
-            with ui.column().classes("gap-0"):
-                ui.label(value).classes(
-                    "text-xl font-bold text-[#0f172a] leading-none"
-                )
-
-                ui.label(title).classes(
-                    "text-xs text-[#667085]"
-                )
 
 
 @ui.page("/movements")

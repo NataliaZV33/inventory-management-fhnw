@@ -1,3 +1,4 @@
+from collections import Counter
 from typing import List
 from sqlmodel import Session
 from app.models import Category, Product
@@ -119,3 +120,31 @@ class CategoryServices:
                         session,
                         category_id,
                 )
+        def get_category_rows(self, session: Session) -> list[dict]:
+                categories = self.category_dao.get_all(session)
+                products = self.product_dao.get_all(session)
+
+                product_count = Counter(
+                        product.category_id for product in products
+                )
+
+                rows = []
+                for category in categories:
+                        rows.append({
+                        "category_id": category.category_id,
+                        "name": category.name,
+                        "type": category.type,
+                        "products": product_count.get(category.category_id, 0),
+                        })
+
+                return rows
+        
+        def get_category_statistics(self, rows: list[dict]) -> dict:
+                return {
+                        "total_categories": len(rows),
+                        "sale_categories": len([row for row in rows if row["type"] == "sale"]),
+                        "loan_categories": len([row for row in rows if row["type"] == "loan"]),
+                        "used_categories": len([row for row in rows if row["products"] > 0]),
+                        "empty_categories": len([row for row in rows if row["products"] == 0]),
+                        "total_products": sum(row["products"] for row in rows),
+                }
