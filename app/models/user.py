@@ -10,5 +10,6 @@ class User(SQLModel, table=True):
     name: str = Field(max_length=100)
     role: str = Field(default="staff", max_length=50)
     password_hash: Optional[str] = Field(default=None, max_length=255)
+    is_online: bool = Field(default=False)
 
     movements: List["StockMovement"] = Relationship(back_populates="user")
