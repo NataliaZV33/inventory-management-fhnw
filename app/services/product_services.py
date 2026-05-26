@@ -157,3 +157,52 @@ class ProductServices:
             "category": category.name if category else None,
             "storage_location": location.name if location else None,
         }
+    
+    def build_product_rows(self, session: Session) -> list[dict]:
+        products = self.get_all_products(session)
+
+        rows: list[dict] = []
+
+        for product in products:
+            category = self.category_dao.get(session, product.category_id)
+            location = self.location_dao.get(
+                session,
+                product.storage_location_id,
+            )
+
+            rows.append(
+                {
+                    "product_id": product.product_id,
+                    "name": product.name,
+                    "category": category.name if category else "-",
+                    "category_id": product.category_id,
+                    "storage_location": location.name if location else "-",
+                    "storage_location_id": product.storage_location_id,
+                    "quantity": product.quantity,
+                    "minimum_stock": product.minimum_stock,
+                    "status": product.status,
+                }
+            )
+
+        return rows
+    def get_product_statistics(self, rows: list[dict]) -> dict:
+        return {
+            "total_products": len(rows),
+            "low_stock": sum(
+                1 for row in rows
+                if int(row["quantity"]) <= int(row["minimum_stock"])
+            ),
+            "category_count": len(
+                {row["category_id"] for row in rows}
+            ),
+            "total_units": sum(
+                int(row["quantity"]) for row in rows
+            ),
+            "status_values": sorted(
+                {
+                    str(row.get("status", "")).strip()
+                    for row in rows
+                    if row.get("status")
+                }
+            ),
+        }

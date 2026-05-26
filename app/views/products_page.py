@@ -7,65 +7,37 @@ from app.services.product_services import ProductServices
 from app.services.category_services import CategoryServices
 from app.services.location_services import LocationServices
 from app.views.auth_state import current_user
+from app.views.dashboard import _stat_card
 
 from .layout import render_shell
 
+product_service = ProductServices(
+    ProductDAO(engine),
+    CategoryDAO(engine),
+    StorageLocationDAO(engine),
+)
 
-def _build_rows() -> list[dict]:
-    product_dao = ProductDAO(engine)
-    category_dao = CategoryDAO(engine)
-    location_dao = StorageLocationDAO(engine)
-    product_service = ProductServices(product_dao, category_dao, location_dao)
+category_service = CategoryServices(
+    CategoryDAO(engine),
+    ProductDAO(engine),
+)
 
-    with get_session() as session:
-        products = product_service.get_all_products(session)
+location_service = LocationServices(
+    StorageLocationDAO(engine),
+)
 
-        rows: list[dict] = []
-        for product in products:
-            category = category_dao.get(session, product.category_id)
-            location = location_dao.get(session, product.storage_location_id)
-            rows.append(
-                {
-                    "product_id": product.product_id,
-                    "name": product.name,
-                        "category": category.name if category else "-",
-                        "category_id": product.category_id,
-                        "storage_location": location.name if location else "-",
-                        "storage_location_id": product.storage_location_id,
-                    "quantity": product.quantity,
-                    "minimum_stock": product.minimum_stock,
-                    "status": product.status,
-                }
-            )
-
-    return rows
 
 
 @ui.page("/products")
 def products_page() -> None:
     def content() -> None:
-        all_rows = _build_rows()
-
-        # Fetch categories and locations for select options using services
-        category_dao = CategoryDAO(engine)
-        location_dao = StorageLocationDAO(engine)
-        category_service = CategoryServices(category_dao, ProductDAO(engine))
-        location_service = LocationServices(location_dao)
-        categories = []
-        locations = []
-        cat_by_id = {}
-        loc_by_id = {}
         with get_session() as session:
+            all_rows = product_service.build_product_rows(session)
             categories = category_service.get_all_categories(session)
             locations = location_service.get_all_storage_locations(session)
-            cat_by_id = {c.category_id: c.name for c in categories}
-            loc_by_id = {l.storage_location_id: l.name for l in locations}
+
 
         def delete_row(row: dict) -> None:
-            product_dao = ProductDAO(engine)
-            category_dao = CategoryDAO(engine)
-            location_dao = StorageLocationDAO(engine)
-            product_service = ProductServices(product_dao, category_dao, location_dao)
 
             try:
                 with get_session() as session:
@@ -79,16 +51,9 @@ def products_page() -> None:
 
         def add_product() -> None:
             try:
-                category_dao = CategoryDAO(engine)
-                location_dao = StorageLocationDAO(engine)
-                product_dao = ProductDAO(engine)
-                product_service = ProductServices(product_dao, category_dao, location_dao)
-
-                categories = []
-                locations = []
                 with get_session() as session:
-                    categories = category_dao.get_all(session)
-                    locations = location_dao.get_all(session)
+                    categories = category_service.get_all_categories(session)
+                    locations = location_service.get_all_storage_locations(session)
 
                 if not categories or not locations:
                     ui.notify("Please add categories and locations first", type="warning")
@@ -158,12 +123,6 @@ def products_page() -> None:
             field = payload.get("field")
             if not row or not field:
                 return
-            product_dao = ProductDAO(engine)
-            category_dao_inst = CategoryDAO(engine)
-            location_dao_inst = StorageLocationDAO(engine)
-            product_service = ProductServices(product_dao, category_dao_inst, location_dao_inst)
-            
-            # Map field names for special cases
             data = {}
             if field == "category":
                 data["category_id"] = int(row.get("category_id", 0))
@@ -180,13 +139,13 @@ def products_page() -> None:
             except ValueError as error:
                 ui.notify(str(error), type="negative")
 
-        total_products = len(all_rows)
-        low_stock = sum(1 for row in all_rows if int(row["quantity"]) <= int(row["minimum_stock"]))
-        category_count = len({row["category_id"] for row in all_rows})
-        total_units = sum(int(row["quantity"]) for row in all_rows)
+        stats = product_service.get_product_statistics(all_rows)
 
-        status_values = sorted({str(row.get("status", "")).strip() for row in all_rows if row.get("status")})
-
+        total_products = stats["total_products"]
+        low_stock = stats["low_stock"]
+        category_count = stats["category_count"]
+        total_units = stats["total_units"]
+        status_values = stats["status_values"]
         search_value = {"value": ""}
         category_filter_value = {"value": "all"}
         status_filter_value = {"value": "all"}
@@ -239,7 +198,7 @@ def products_page() -> None:
         .props("unelevated") \
         .classes("rounded-xl px-4")
 
-            with ui.row().classes("w-full gap-4 no-wrap"):
+            with ui.row().classes("w-full gap-4 flex-wrap"):
                 stat_cards = [
                     ("inventory_2", "Total Products", str(total_products), "text-[#6fa1d8]"),
                     ("warning", "Low Stock", str(low_stock), "text-amber-500"),
@@ -247,15 +206,12 @@ def products_page() -> None:
                     ("widgets", "Total Units", str(total_units), "text-purple-500"),
                 ]
                 for icon_name, label_text, value_text, icon_style in stat_cards:
-                    with ui.card().classes("w-full rounded-2xl p-4 shadow-sm border border-gray-100"):
-                        with ui.row().classes("w-full items-center justify-between"):
-                            with ui.row().classes("items-center gap-6"):
-                                with ui.card().classes(f"w-10 h-10 rounded-xl shadow-none {icon_style} flex items-center justify-center"):
-                                    ui.icon(icon_name) .classes("text-4xl {icon_style} w-12")
-                                with ui.column().classes("gap-0"):
-                                    ui.label(value_text).classes("text-2xl font-bold text-slate-900")
-                                    ui.label(label_text).classes("text-xs text-slate-500")
-                            ui.icon("north_east").classes("text-slate-400 text-sm")
+                    _stat_card(
+                        label_text,
+                        value_text,
+                        icon_name,
+                        icon_style,
+                    )
 
             with ui.card().classes("w-full rounded-2xl p-4 shadow-sm border border-gray-100"):
                 with ui.row().classes("w-full items-center gap-3"):
