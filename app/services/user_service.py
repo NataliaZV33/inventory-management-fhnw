@@ -171,7 +171,32 @@ class UserService:
                 "Incorrect password"
             )
 
+        user.is_online = True
+
+        session.add(user)
+        session.commit()
+        session.refresh(user)
+
         return user
+
+    def logout(
+        self,
+        session: Session,
+        user_id: int,
+    ) -> None:
+
+        user = self.user_dao.get(
+            session,
+            user_id,
+        )
+
+        if not user:
+            return
+
+        user.is_online = False
+
+        session.add(user)
+        session.commit()
 
     def get_all_users(
         self,
@@ -251,9 +276,9 @@ class UserService:
                 "role": user.role,
                 "movements": movements_total,
                 "status": (
-                    "Active"
-                    if movements_total > 0
-                    else "Inactive"
+                    "Online"
+                    if user.is_online
+                    else "Offline"
                 ),
             })
 
@@ -269,12 +294,12 @@ class UserService:
 
         active_count = len([
             row for row in rows
-            if row["status"] == "Active"
+            if row["status"] == "Online"
         ])
 
         inactive_count = len([
             row for row in rows
-            if row["status"] == "Inactive"
+            if row["status"] == "Offline"
         ])
 
         total_movements = sum(

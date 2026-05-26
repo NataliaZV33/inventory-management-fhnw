@@ -6,6 +6,7 @@ from app.data_access.dao import UserDAO
 from app.data_access.db import engine, get_session
 from app.views.auth_state import current_user
 
+
 user_services = UserService(UserDAO(engine))
 
 ADMIN_RECOVERY_CODE = "FHNW-ADMIN-2026"
@@ -46,36 +47,35 @@ def login_page():
 
             def login():
 
-                username = str(user_input.value or "").strip()
-                password = str(password_input.value or "").strip()
+                username = str(
+                    user_input.value or ""
+                ).strip()
+
+                password = str(
+                    password_input.value or ""
+                ).strip()
 
                 if not username:
-                    message.set_text("Please enter username.")
+                    message.set_text(
+                        "Please enter username."
+                    )
                     return
 
                 if not password:
-                    message.set_text("Please enter password.")
+                    message.set_text(
+                        "Please enter password."
+                    )
                     return
 
                 with get_session() as session:
 
                     try:
-                        users = user_services.user_dao.get_all(session)
 
-                        user = next(
-                            (u for u in users if u.name == username),
-                            None,
+                        user = user_services.login(
+                            session,
+                            username,
+                            password,
                         )
-
-                        if not user:
-                            raise ValueError("User not found")
-
-                        password_hash = hashlib.sha256(
-                            password.encode()
-                        ).hexdigest()
-
-                        if user.password_hash != password_hash:
-                            raise ValueError("Wrong password")
 
                         current_user["user_id"] = user.user_id
                         current_user["name"] = user.name
@@ -97,7 +97,9 @@ def login_page():
                     "p-6 w-96"
                 ):
 
-                    ui.label("Admin Password Recovery").classes(
+                    ui.label(
+                        "Admin Password Recovery"
+                    ).classes(
                         "text-xl font-semibold"
                     )
 
@@ -162,6 +164,7 @@ def login_page():
                         with get_session() as session:
 
                             try:
+
                                 users = user_services.user_dao.get_all(
                                     session
                                 )
@@ -212,7 +215,9 @@ def login_page():
                                 dialog.close()
 
                             except Exception as e:
-                                recovery_message.set_text(str(e))
+                                recovery_message.set_text(
+                                    str(e)
+                                )
 
                     with ui.row().classes(
                         "justify-end w-full mt-4"

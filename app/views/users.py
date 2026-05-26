@@ -186,7 +186,7 @@ def users_page() -> None:
                     ).props("outlined dense").classes("w-48")
 
                     status_filter = ui.select(
-                        ["All Statuses", "Active", "Inactive"],
+                        ["All Statuses", "Online", "Offline"],
                         value="All Statuses",
                     ).props("outlined dense").classes("w-48")
 
@@ -243,7 +243,7 @@ def users_page() -> None:
                 """
                 <q-td :props="props" class="text-center">
                     <q-badge
-                        :color="props.row.status === 'Active' ? 'green' : 'orange'"
+                        :color="props.row.status === 'Online' ? 'green' : 'grey'"
                         rounded
                         class="px-3 py-1"
                     >
