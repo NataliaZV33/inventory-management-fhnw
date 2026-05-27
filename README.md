@@ -363,6 +363,7 @@ The project includes automated unit and service-level tests implemented with pyt
 
 **Test Scope:**
 Overall 28 automated tests were implemented and executed successfully.
+
 The tests cover:
 - CategoryServices
 - LocationServices
