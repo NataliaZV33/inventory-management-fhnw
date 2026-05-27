@@ -255,34 +255,50 @@ All relevant data is managed via an ORM (SQLModel). This ensures a clean separat
 
 ```text
 .
-├── README.md
-├── app
-│   ├── db.py
-│   ├── docs
-│   │   └── ui-images
-│   ├── init_db.py
-│   ├── main.py
-│   ├── models
-│   │   ├── __init__.py
-│   │   ├── category.py
-│   │   ├── storagelocation.py
-│   │   ├── movement.py
-│   │   ├── product.py
-│   │   └── user.py
-│   ├── seed.py
-│   ├── services
-│   │   ├── inventory_service.py
-│   │   ├── product_service.py
-│   │   └── user_service.py
-│   ├── tests
-│   └── views
-│       ├── add_product.py
-│       ├── dashboard.py
-│       ├── movement.py
-│       ├── product_list.py
-│       └── ui.py
-├── inventory.db
-└── requirements.txt
+├── README.md                         # Project overview, setup instructions and documentation
+├── requirements.txt                  # Python dependencies for the project
+├── pytest.ini                        # Pytest configuration
+
+└── app
+    ├── main.py                       # Main entry point of the NiceGUI application
+    ├── init_db.py                    # Initializes the database structure
+    ├── console_app.py                # Optional console version for testing business logic
+
+    ├── data_access
+    │   ├── db.py                     # Database engine and session configuration
+    │   ├── dao.py                    # DAO layer for database access
+    │   └── seed.py                   # Inserts initial test/demo data into the database
+
+    ├── models
+    │   ├── category.py               # SQLModel entity for product categories
+    │   ├── product.py                # SQLModel entity for inventory products
+    │   ├── storagelocation.py        # SQLModel entity for storage locations
+    │   ├── movement.py               # SQLModel entity for stock movements
+    │   └── user.py                   # SQLModel entity for application users
+
+    ├── services
+    │   ├── category_services.py      # Business logic for categories
+    │   ├── dashboard_services.py     # Business logic for dashboard statistics
+    │   ├── location_services.py      # Business logic for storage locations
+    │   ├── movement_services.py      # Business logic for stock movements
+    │   ├── product_services.py       # Business logic for products
+    │   └── user_service.py           # Business logic for users and authentication
+
+    ├── views
+    │   ├── layout.py                 # Shared page layout and navigation shell
+    │   ├── auth_state.py             # Stores the current logged-in user state
+    │   ├── login.py                  # Login page
+    │   ├── dashboard.py              # Dashboard page
+    │   ├── products_page.py          # Product management page
+    │   ├── categories.py             # Category management page
+    │   ├── locations.py              # Storage location management page
+    │   ├── movements.py              # Stock movement and product history page
+    │   └── users.py                  # User management page
+
+    ├── tests                         # Shared pytest fixtures and unit tests
+
+    └── docs                          # Architecture diagrams and UI screenshots
+
 ```
 ---
 
@@ -377,21 +393,10 @@ The project includes unit tests, database tests, and integration tests.
 
 ## 👥 Team & Contributions
 
-| Name            | Contribution          |
-|-----------------|-----------------------|
-| Mahmut Altun    | NiceGUI UI            |
-| Josselyn Cabrera| Database & ORM        |
-| Nataliia Zvarych| Business logic        |
-| Aydin Ada       | Documentation, Testing|
-
-
----
-
-
-## 📝 License
-
-This project is provided for **educational use only** as part of the Advanced Programming module.
-
-
-  
+| Name               | Contribution                                                         |
+|--------------------|----------------------------------------------------------------------|
+| Mahmut Altun       | Frontend development, NiceGUI pages, product features                |
+| Josselyn Cabrera   | Database architecture, ORM models, login, location and user features |
+| Nataliia Zvarych   | Backend logic, services, dashboard and movement features             |
+| Aydin Ada          | Testing, documentation and category features                         |  
 
