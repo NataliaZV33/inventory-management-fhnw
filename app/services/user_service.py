@@ -1,7 +1,7 @@
 from collections import Counter
 from typing import Optional
 
-import hashlib
+import bcrypt
 from sqlmodel import Session
 
 from app.models import User
@@ -19,6 +19,23 @@ class UserService:
     ):
         self.user_dao = user_dao
         self.movement_dao = movement_dao
+
+    def _hash_password(self, password: str) -> str:
+        hashed_password = bcrypt.hashpw(
+            password.encode(),
+            bcrypt.gensalt(),
+        )
+        return hashed_password.decode()
+
+    def _verify_password(
+        self,
+        password: str,
+        password_hash: str,
+    ) -> bool:
+        return bcrypt.checkpw(
+            password.encode(),
+            password_hash.encode(),
+        )
 
     def get_user(
         self,
@@ -46,26 +63,21 @@ class UserService:
 
         name = str(name or "").strip()
         password = str(password or "").strip()
+
         existing_users = self.user_dao.get_all(session)
         if any(
             user.name.lower() == name.lower()
             for user in existing_users
-		):
-            raise ValueError(
-                "Username already exists"
-			)
-        if not name:
-            raise ValueError(
-                "Please enter a username."
-			)
-        if not password:
-            raise ValueError(
-                "Please enter a password."
-			)
+        ):
+            raise ValueError("Username already exists")
 
-        password_hash = hashlib.sha256(
-            password.encode()
-        ).hexdigest()
+        if not name:
+            raise ValueError("Please enter a username.")
+
+        if not password:
+            raise ValueError("Please enter a password.")
+
+        password_hash = self._hash_password(password)
 
         user = User(
             name=name,
@@ -115,9 +127,7 @@ class UserService:
                 "Please enter a new password."
             )
 
-        password_hash = hashlib.sha256(
-            new_password.encode()
-        ).hexdigest()
+        password_hash = self._hash_password(new_password)
 
         return self.update_user(
             session,
@@ -150,12 +160,15 @@ class UserService:
         password: str,
     ) -> Optional[User]:
 
+        name = str(name or "").strip()
+        password = str(password or "").strip()
+
         users = self.user_dao.get_all(session)
 
         user = next(
             (
                 u for u in users
-                if u.name == name
+                if u.name.lower() == name.lower()
             ),
             None,
         )
@@ -168,11 +181,10 @@ class UserService:
                 "User has no password set"
             )
 
-        password_hash = hashlib.sha256(
-            password.encode()
-        ).hexdigest()
-
-        if user.password_hash != password_hash:
+        if not self._verify_password(
+            password,
+            user.password_hash,
+        ):
             raise ValueError(
                 "Incorrect password"
             )

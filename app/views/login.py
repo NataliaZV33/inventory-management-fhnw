@@ -1,5 +1,4 @@
 from nicegui import ui
-import hashlib
 
 from app.services import UserService
 from app.data_access.dao import UserDAO
@@ -172,7 +171,7 @@ def login_page():
                                 user = next(
                                     (
                                         u for u in users
-                                        if u.name == username
+                                        if u.name.lower() == username.lower()
                                     ),
                                     None,
                                 )
@@ -195,16 +194,10 @@ def login_page():
                                     )
                                     return
 
-                                password_hash = hashlib.sha256(
-                                    new_password.encode()
-                                ).hexdigest()
-
-                                user_services.update_user(
+                                user_services.reset_password(
                                     session,
                                     user.user_id,
-                                    {
-                                        "password_hash": password_hash
-                                    },
+                                    new_password,
                                 )
 
                                 ui.notify(

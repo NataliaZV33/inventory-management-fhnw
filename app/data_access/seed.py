@@ -1,8 +1,16 @@
-import hashlib
+import bcrypt
 
 from app.data_access.db import get_session, create_db_and_tables
 from app.models import Category, StorageLocation, User, Product
 from sqlmodel import select
+
+
+def hash_password(password: str) -> str:
+    hashed_password = bcrypt.hashpw(
+        password.encode(),
+        bcrypt.gensalt(),
+    )
+    return hashed_password.decode()
 
 
 def seed_database():
@@ -16,45 +24,35 @@ def seed_database():
         if existing_category or existing_user or existing_location:
             print("Seed data already exists. Skipping seed.")
             return
-        # 📦 Categories
+
         electronics = Category(name="Electronics", type="sale")
         office = Category(name="Office", type="sale")
         tools = Category(name="Tools", type="loan")
 
-        # 📍 Storage Locations
         shelf_a1 = StorageLocation(name="Shelf A1")
         shelf_a2 = StorageLocation(name="Shelf A2")
         workshop = StorageLocation(name="Workshop")
 
-        # 👤 Users (your team)
         users = [
             User(
                 name="Nataliia",
                 role="admin",
-                password_hash=hashlib.sha256(
-                    "admin123".encode()
-                ).hexdigest()
+                password_hash=hash_password("admin123"),
             ),
             User(
                 name="Josselyn",
                 role="admin",
-                password_hash=hashlib.sha256(
-                    "admin123".encode()
-                ).hexdigest()
+                password_hash=hash_password("admin123"),
             ),
             User(
                 name="Mahmut",
                 role="staff",
-                password_hash=hashlib.sha256(
-                    "staff123".encode()
-                ).hexdigest()
+                password_hash=hash_password("staff123"),
             ),
             User(
                 name="Aydin",
                 role="staff",
-                password_hash=hashlib.sha256(
-                    "staff123".encode()
-                ).hexdigest()
+                password_hash=hash_password("staff123"),
             ),
         ]
 
@@ -71,7 +69,6 @@ def seed_database():
 
         session.commit()
 
-        # 🔄 Refresh to get IDs
         session.refresh(electronics)
         session.refresh(office)
         session.refresh(tools)
@@ -79,7 +76,6 @@ def seed_database():
         session.refresh(shelf_a2)
         session.refresh(workshop)
 
-        # 📦 Products
         products = [
             Product(
                 name="A4 Paper",
