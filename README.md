@@ -393,7 +393,9 @@ The test use:
 **Test Execution:**
 
 Command used to execute all tests:
+```bash
 python -m pytest app/tests -v
+```
 
 **Test Result:**
 - 28 tests passed
