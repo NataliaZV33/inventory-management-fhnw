@@ -8,7 +8,7 @@ NAV_ITEMS = [
 	{"label": "Categories", "route": "/categories", "icon": "category"},
 	{"label": "Locations", "route": "/locations", "icon": "location_on"},
 	{"label": "Movements", "route": "/movements", "icon": "swap_horiz"},
-	{"label": "Users", "route": "/users", "icon": "group"},
+	{"label": "Users", "route": "/users", "icon": "group", "admin_only": True},
 ]
 
 
@@ -59,13 +59,25 @@ def render_shell(
 			with ui.column().classes("h-full justify-between p-6 gap-6"):
 				with ui.column().classes("gap-6"):
 					with ui.row().classes("items-center gap-3"):
-						ui.label("📦").classes("text-4xl")
+						with ui.element("div").classes(
+							        "w-12 h-12 rounded-2xl bg-gradient-to-br "
+									"from-cyan-400 via-blue-500 to-indigo-600 "
+									"flex items-center justify-center shadow-md"
+						):
+							ui.icon("inventory_2").classes("text-white text-3xl")
+
 						with ui.column().classes("gap-0"):
-							ui.label("Lagerverwaltung").classes("text-2xl font-bold text-gray-900")
-							ui.label("Inventarsystem").classes("text-sm text-gray-500")
+							ui.label("Inventory").classes(
+								"text-xl font-extrabold text-[#2f6fb1] leading-tight"
+							)
+							ui.label("Management System").classes(
+								"text-sm font-semibold text-[#2f6fb1] leading-tight"
+							)
 
 					with ui.column().classes("gap-2"):
 						for item in NAV_ITEMS:
+							if item.get("admin_only") and current_user.get("role") != "admin":
+								continue
 							button = ui.button(
 								item["label"],
 								icon=item["icon"],
@@ -82,8 +94,8 @@ def render_shell(
 		with ui.column().classes("flex-1 min-w-0 gap-4 p-4"):
 			with ui.row().classes("w-full items-start justify-between gap-4"):
 				with ui.column().classes("gap-1"):
-					ui.label(title).classes("text-4xl font-bold text-gray-900")
-					ui.label(subtitle).classes("text-base text-gray-500")
+					ui.label(title).classes("text-2xl font-bold text-[#2f6fb1]")
+					ui.label(subtitle).classes("text-base text-[#1e3a8a]/80")
 
 				user_name = (
 					current_user["name"] if current_user and current_user.get("name") 

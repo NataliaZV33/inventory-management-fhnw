@@ -6,65 +6,38 @@ from app.data_access.dao import ProductDAO, CategoryDAO, StorageLocationDAO
 from app.services.product_services import ProductServices
 from app.services.category_services import CategoryServices
 from app.services.location_services import LocationServices
+from app.views.auth_state import current_user
+from app.views.dashboard import _stat_card
 
 from .layout import render_shell
 
+product_service = ProductServices(
+    ProductDAO(engine),
+    CategoryDAO(engine),
+    StorageLocationDAO(engine),
+)
 
-def _build_rows() -> list[dict]:
-    product_dao = ProductDAO(engine)
-    category_dao = CategoryDAO(engine)
-    location_dao = StorageLocationDAO(engine)
-    product_service = ProductServices(product_dao, category_dao, location_dao)
+category_service = CategoryServices(
+    CategoryDAO(engine),
+    ProductDAO(engine),
+)
 
-    with get_session() as session:
-        products = product_service.get_all_products(session)
+location_service = LocationServices(
+    StorageLocationDAO(engine),
+)
 
-        rows: list[dict] = []
-        for product in products:
-            category = category_dao.get(session, product.category_id)
-            location = location_dao.get(session, product.storage_location_id)
-            rows.append(
-                {
-                    "product_id": product.product_id,
-                    "name": product.name,
-                        "category": category.name if category else "-",
-                        "category_id": product.category_id,
-                        "storage_location": location.name if location else "-",
-                        "storage_location_id": product.storage_location_id,
-                    "quantity": product.quantity,
-                    "minimum_stock": product.minimum_stock,
-                    "status": product.status,
-                }
-            )
-
-    return rows
 
 
 @ui.page("/products")
 def products_page() -> None:
     def content() -> None:
-        all_rows = _build_rows()
-
-        # Fetch categories and locations for select options using services
-        category_dao = CategoryDAO(engine)
-        location_dao = StorageLocationDAO(engine)
-        category_service = CategoryServices(category_dao, ProductDAO(engine))
-        location_service = LocationServices(location_dao)
-        categories = []
-        locations = []
-        cat_by_id = {}
-        loc_by_id = {}
         with get_session() as session:
+            all_rows = product_service.build_product_rows(session)
             categories = category_service.get_all_categories(session)
             locations = location_service.get_all_storage_locations(session)
-            cat_by_id = {c.category_id: c.name for c in categories}
-            loc_by_id = {l.storage_location_id: l.name for l in locations}
+
 
         def delete_row(row: dict) -> None:
-            product_dao = ProductDAO(engine)
-            category_dao = CategoryDAO(engine)
-            location_dao = StorageLocationDAO(engine)
-            product_service = ProductServices(product_dao, category_dao, location_dao)
 
             try:
                 with get_session() as session:
@@ -78,16 +51,9 @@ def products_page() -> None:
 
         def add_product() -> None:
             try:
-                category_dao = CategoryDAO(engine)
-                location_dao = StorageLocationDAO(engine)
-                product_dao = ProductDAO(engine)
-                product_service = ProductServices(product_dao, category_dao, location_dao)
-
-                categories = []
-                locations = []
                 with get_session() as session:
-                    categories = category_dao.get_all(session)
-                    locations = location_dao.get_all(session)
+                    categories = category_service.get_all_categories(session)
+                    locations = location_service.get_all_storage_locations(session)
 
                 if not categories or not locations:
                     ui.notify("Please add categories and locations first", type="warning")
@@ -115,8 +81,11 @@ def products_page() -> None:
 
                     quantity = ui.number("Quantity", value=0).classes("w-full")
                     minimum_stock = ui.number("Min stock", value=0).classes("w-full")
-                    status = ui.input("Status", value="active").classes("w-full")
-
+                    status = ui.select(
+                        options={"active": "Active", "inactive": "Inactive"},
+                        label="Status",
+                        value="active",
+                    ).classes("w-full")
                     def save_new() -> None:
                         data = {
                             "name": name.value,
@@ -128,7 +97,7 @@ def products_page() -> None:
                         }
                         try:
                             with get_session() as session:
-                                product_service.create_product(session, data)
+                                product_service.create_product(session, data, user_id=current_user["user_id"])
 
                             ui.notify("Product created", type="positive")
                             dialog.close()
@@ -154,12 +123,6 @@ def products_page() -> None:
             field = payload.get("field")
             if not row or not field:
                 return
-            product_dao = ProductDAO(engine)
-            category_dao_inst = CategoryDAO(engine)
-            location_dao_inst = StorageLocationDAO(engine)
-            product_service = ProductServices(product_dao, category_dao_inst, location_dao_inst)
-            
-            # Map field names for special cases
             data = {}
             if field == "category":
                 data["category_id"] = int(row.get("category_id", 0))
@@ -170,22 +133,23 @@ def products_page() -> None:
             
             try:
                 with get_session() as session:
-                    product_service.update_product(session, row["product_id"], data)
+                    product_service.update_product(session, row["product_id"], data, user_id=current_user["user_id"])
                 ui.notify("Product updated", type="positive")
                 ui.navigate.reload()
             except ValueError as error:
                 ui.notify(str(error), type="negative")
 
-        total_products = len(all_rows)
-        low_stock = sum(1 for row in all_rows if int(row["quantity"]) <= int(row["minimum_stock"]))
-        category_count = len({row["category_id"] for row in all_rows})
-        total_units = sum(int(row["quantity"]) for row in all_rows)
+        stats = product_service.get_product_statistics(all_rows)
 
-        status_values = sorted({str(row.get("status", "")).strip() for row in all_rows if row.get("status")})
-
+        total_products = stats["total_products"]
+        low_stock = stats["low_stock"]
+        category_count = stats["category_count"]
+        total_units = stats["total_units"]
+        status_values = stats["status_values"]
         search_value = {"value": ""}
         category_filter_value = {"value": "all"}
         status_filter_value = {"value": "all"}
+        
 
         table = None
         table_count_label = None
@@ -194,6 +158,7 @@ def products_page() -> None:
             text = search_value["value"].strip().lower()
             selected_category = category_filter_value["value"]
             selected_status = status_filter_value["value"]
+            
 
             filtered: list[dict] = []
             for row in all_rows:
@@ -201,6 +166,7 @@ def products_page() -> None:
                     continue
                 if selected_status != "all" and str(row.get("status", "")).lower() != str(selected_status).lower():
                     continue
+                
 
                 if text:
                     haystack = " ".join(
@@ -227,33 +193,25 @@ def products_page() -> None:
                 table_count_label.set_text(f"Showing {len(filtered)} of {len(all_rows)} products")
 
         with ui.column().classes("w-full gap-5"):
-            with ui.card().classes("w-full rounded-3xl p-6 shadow-sm border border-gray-100"):
-                with ui.row().classes("w-full items-center justify-between"):
-                    with ui.row().classes("items-center gap-4"):
-                        with ui.card().classes("w-14 h-14 rounded-2xl shadow-none bg-blue-50 flex items-center justify-center"):
-                            ui.icon("inventory_2").classes("text-blue-600 text-3xl")
-                        with ui.column().classes("gap-0"):
-                            ui.label("Products").classes("text-3xl font-bold text-slate-900")
-                            ui.label("Manage and view all inventory products.").classes("text-sm text-slate-500")
-                    ui.button("Add Product", icon="add", color="primary", on_click=add_product).props("unelevated").classes("rounded-xl px-4")
+            with ui.row().classes("w-full justify-start"):
+             ui.button("Add Product", icon="add", color="primary", on_click=add_product) \
+        .props("unelevated") \
+        .classes("rounded-xl px-4")
 
-            with ui.row().classes("w-full gap-4 no-wrap"):
+            with ui.row().classes("w-full gap-4 flex-wrap"):
                 stat_cards = [
-                    ("inventory_2", "Total Products", str(total_products), "bg-blue-50 text-blue-600"),
-                    ("warning_amber", "Low Stock", str(low_stock), "bg-amber-50 text-amber-600"),
-                    ("category", "Categories", str(category_count), "bg-emerald-50 text-emerald-600"),
-                    ("widgets", "Total Units", str(total_units), "bg-purple-50 text-purple-600"),
+                    ("inventory_2", "Total Products", str(total_products), "text-[#6fa1d8]"),
+                    ("warning", "Low Stock", str(low_stock), "text-amber-500"),
+                    ("category", "Categories", str(category_count), "text-[#6fa1d8]"),
+                    ("widgets", "Total Units", str(total_units), "text-purple-500"),
                 ]
                 for icon_name, label_text, value_text, icon_style in stat_cards:
-                    with ui.card().classes("w-full rounded-2xl p-4 shadow-sm border border-gray-100"):
-                        with ui.row().classes("w-full items-center justify-between"):
-                            with ui.row().classes("items-center gap-3"):
-                                with ui.card().classes(f"w-10 h-10 rounded-xl shadow-none {icon_style} flex items-center justify-center"):
-                                    ui.icon(icon_name)
-                                with ui.column().classes("gap-0"):
-                                    ui.label(value_text).classes("text-2xl font-bold text-slate-900")
-                                    ui.label(label_text).classes("text-xs text-slate-500")
-                            ui.icon("north_east").classes("text-slate-400 text-sm")
+                    _stat_card(
+                        label_text,
+                        value_text,
+                        icon_name,
+                        icon_style,
+                    )
 
             with ui.card().classes("w-full rounded-2xl p-4 shadow-sm border border-gray-100"):
                 with ui.row().classes("w-full items-center gap-3"):
@@ -284,7 +242,7 @@ def products_page() -> None:
                         refresh_table()
 
                     ui.space()
-                    
+                   
                     ui.button("Reset", icon="refresh", on_click=reset_filters).props("flat")
 
                     search_input.on_value_change(lambda e: (search_value.__setitem__("value", e.value or ""), refresh_table()))
@@ -299,8 +257,8 @@ def products_page() -> None:
                         {"name": "name", "label": "Product Name", "field": "name", "sortable": True},
                         {"name": "category", "label": "Category", "field": "category", "sortable": True},
                         {"name": "storage_location", "label": "Location", "field": "storage_location", "sortable": True},
-                        {"name": "quantity", "label": "Quantity", "field": "quantity", "sortable": True},
-                        {"name": "minimum_stock", "label": "Min. Stock", "field": "minimum_stock", "sortable": True},
+                        {"name": "quantity", "label": "Quantity", "field": "quantity", "sortable": True, "align": "center"},
+                        {"name": "minimum_stock", "label": "Min. Stock", "field": "minimum_stock", "sortable": True, "align": "center"},
                         {"name": "status", "label": "Status", "field": "status", "sortable": True},
                         {"name": "actions", "label": "Actions", "field": "actions"},
                     ],
@@ -327,20 +285,32 @@ def products_page() -> None:
                 )
 
                 table.add_slot(
-                    "body-cell-quantity",
-                    """
+    "body-cell-quantity",
+    """
 <q-td :props="props" :class="props.row._editing_row ? 'bg-blue-1' : ''">
   <div v-if="!props.row._editing_field || props.row._editing_field !== 'quantity'"
        @click="props.row._editing_row ? props.row._editing_field = 'quantity' : null">
-       {{ props.value }}
+
+    <div class="row items-center justify-center q-gutter-xs">
+      <span>{{ props.value }}</span>
+
+      <q-icon
+        v-if="Number(props.row.quantity) <= Number(props.row.minimum_stock)"
+        name="warning"
+        color="amber"
+        size="16px">
+        <q-tooltip>Low stock: below minimum level</q-tooltip>
+      </q-icon>
+    </div>
+
   </div>
+
   <q-input v-else dense type="number" v-model="props.row.quantity"
            @blur="$parent.$emit('save', {row: props.row, field: 'quantity'})"
            @keyup.enter="$parent.$emit('save', {row: props.row, field: 'quantity'})" />
 </q-td>
 """,
-                )
-
+)
                 table.add_slot(
                     "body-cell-minimum_stock",
                     """
@@ -369,7 +339,6 @@ def products_page() -> None:
   <q-select v-else dense emit-value map-options v-model="props.row.category_id"
             :options='{cat_options_json}'
             @update:model-value="$parent.$emit('save', {{row: props.row, field: 'category'}})" />
-</q-td>
 """,
                 )
 
@@ -402,9 +371,18 @@ def products_page() -> None:
       {{ props.value }}
     </q-badge>
   </div>
-  <q-input v-else dense v-model="props.row.status"
-           @blur="$parent.$emit('save', {row: props.row, field: 'status'})"
-           @keyup.enter="$parent.$emit('save', {row: props.row, field: 'status'})" />
+  <q-select
+  v-else
+  dense
+  emit-value
+  map-options
+  v-model="props.row.status"
+  :options="[
+    {label: 'Active', value: 'active'},
+    {label: 'Inactive', value: 'inactive'}
+  ]"
+  @update:model-value="$parent.$emit('save', {row: props.row, field: 'status'})"
+/>
 </q-td>
 """,
                 )
