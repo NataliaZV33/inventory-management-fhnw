@@ -1,4 +1,4 @@
-import hashlib
+import bcrypt
 
 import pytest
 from sqlalchemy.pool import StaticPool
@@ -46,7 +46,7 @@ def services(engine):
 
     return {
         "category": CategoryServices(category_dao, product_dao),
-        "location": LocationServices(location_dao),
+        "location": LocationServices(location_dao, product_dao),
         "product": ProductServices(product_dao, category_dao, location_dao),
         "user": UserService(user_dao),
         "movement": MovementService(
@@ -63,8 +63,16 @@ def base_data(session):
     category = Category(name="Electronics", type="sale")
     location = StorageLocation(name="Main Warehouse", shelf_number="A1")
 
-    password_hash = hashlib.sha256("password123".encode()).hexdigest()
-    user = User(name="admin", role="admin", password_hash=password_hash)
+    password_hash = bcrypt.hashpw(
+        "password123".encode(),
+        bcrypt.gensalt(),
+    ).decode()
+
+    user = User(
+        name="admin",
+        role="admin",
+        password_hash=password_hash,
+    )
 
     session.add(category)
     session.add(location)
