@@ -411,6 +411,7 @@ python -m pytest app/tests -v
 ![Edit Dialog](app/docs/Screenshot%20Tests-main%202.jpg)
 
 **Test Case Documentation:**
+
 The project documentation includes:
 - detailed test cases
 - automated testing reports
