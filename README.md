@@ -429,7 +429,7 @@ python -m pytest app/tests -v
 ## Testing Screenshots
 
 ### Categories Page
-![Categories Screenshot](app/docs/Screenshot%20Tests-main%201.jpg)
+![Pytest Screenshot](app/docs/Screenshot%20Tests-main.jpg)
 
 **Test Case Documentation:**
 
@@ -453,19 +453,19 @@ app/docs
 
 ## 📊 Automated Test Overview
 
-![Automated Test Overview](app/docs/Automated%20Test%20Case%20Overview.jpg)
+![Automated Test Overview](app/docs/Automated%20Test%20Case%20Overview1.jpg)
 
 
 ## 📋 Example Test Cases
 
 ![Test Case 1](app/docs/Test%20Cases%201.jpg)
 
-![Test Case 2](app/docs/Test%20Cases%202.jpg)
+![Test Case 2](app/docs/Test%20Cases_2.jpg)
 
 ## 📄 Full Test Reports
 
-- [Automated Testing Report](app/docs/Automated%20Testing%20Report%201.pdf)
-- [Automatisierter Testbericht](app/docs/Automatisierter%20Testberich1%20Aydin.pdf)
+- [Automated Testing Report](app/docs/Automated Testing Report .pdf)
+- [Automatisierter Testbericht](app/docs/Automatisierter%20Testberich.pdf)
 
 ---
 
