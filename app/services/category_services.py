@@ -28,17 +28,6 @@ class CategoryServices:
 
                 return self.category_dao.create(session, category)
 
-        def get_category(self, session: Session, category_id: int) -> Category:
-                """
-                Get a category by its ID.
-                """
-                category = self.category_dao.get(session, category_id)
-
-                if not category:
-                        raise ValueError("Category not found")
-
-                return category
-
         def get_all_categories(self, session: Session) -> List[Category]:
                 """
                 Get all categories from the database.
@@ -62,11 +51,17 @@ class CategoryServices:
                 if "name" in data and not str(data["name"]).strip():
                         raise ValueError("Category name is required")
                 
-                existing_categories = self.category_dao.get_all(session)
+                if "name" in data:
+                        new_name = str(data["name"]).lower().strip()
 
-                for category in existing_categories:
-                        if category.name.lower().strip() == data["name"].lower().strip():
-                                raise ValueError("Category with this name already exists")
+                        existing_categories = self.category_dao.get_all(session)
+
+                        for category in existing_categories:
+                                if (
+                                        category.category_id != category_id
+                                        and category.name.lower().strip() == new_name
+                                ):
+                                        raise ValueError("Category with this name already exists")
 
                 category = self.category_dao.update(
                         session,
@@ -112,26 +107,6 @@ class CategoryServices:
 
                 return result
 
-        def get_products_by_category(
-                self,
-                session: Session,
-                category_id: int
-        ) -> List[Product]:
-                """
-                Get all products for a specific category using DAO method.
-                """
-                category = self.category_dao.get(
-                        session,
-                        category_id,
-                )
-
-                if not category:
-                        raise ValueError("Category not found")
-
-                return self.product_dao.get_by_category_id(
-                        session,
-                        category_id,
-                )
         def get_category_rows(self, session: Session) -> list[dict]:
                 categories = self.category_dao.get_all(session)
                 products = self.product_dao.get_all(session)

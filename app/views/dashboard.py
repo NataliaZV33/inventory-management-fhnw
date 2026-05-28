@@ -51,11 +51,80 @@ def _stat_card(title: str, value: str, icon: str, icon_color: str):
                     "text-xs text-[#667085]"
                 )
 
+def _load_dashboard_data() -> dict:
+    with get_session() as session:
+        return dashboard_service.get_dashboard_data(session)
+
+def _get_category_chart_options(data: dict) -> dict:
+    return {
+        "tooltip": {
+            "trigger": "item",
+            "formatter": "{b}: {c} products ({d}%)",
+        },
+        "legend": {
+            "orient": "vertical",
+            "right": "5%",
+            "top": "center",
+        },
+        "series": [
+            {
+                "name": "Products by Category",
+                "type": "pie",
+                "radius": ["50%", "72%"],
+                "center": ["35%", "50%"],
+                "data": data["category_chart_data"],
+                "label": {
+                    "show": True,
+                    "position": "outside",
+                    "formatter": "{d}%",
+                    "fontSize": 14,
+                    "fontWeight": "bold",
+                    "color": "#374151",
+                },
+                "labelLine": {
+                    "show": True,
+                },
+                "emphasis": {
+                    "itemStyle": {
+                        "shadowBlur": 10,
+                        "shadowOffsetX": 0,
+                        "shadowColor": "rgba(0, 0, 0, 0.3)",
+                    }
+                },
+            }
+        ],
+    }
+
+def _get_location_chart_options(data: dict) -> dict:
+    return {
+        "tooltip": {
+            "trigger": "axis",
+        },
+        "xAxis": {
+            "type": "value",
+            "name": "Units",
+            "nameLocation": "middle",
+            "nameGap": 30,
+        },
+        "yAxis": {
+            "type": "category",
+            "data": data["location_names"],
+        },
+        "series": [
+            {
+                "name": "Units",
+                "type": "bar",
+                "data": data["location_units"],
+                "itemStyle": {
+                    "color": "#4f73df",
+                },
+            }
+        ],
+    }
 
 @ui.page("/dashboard")
 def dashboard_page() -> None:
-    with get_session() as session:
-        data = dashboard_service.get_dashboard_data(session)
+    data = _load_dashboard_data()
 
     def content() -> None:
         with ui.row().classes("w-full gap-4 flex-wrap"):
@@ -205,44 +274,7 @@ def dashboard_page() -> None:
                         "text-gray-500"
                     )
                 else:
-                    ui.echart({
-                        "tooltip": {
-                            "trigger": "item",
-                            "formatter": "{b}: {c} products ({d}%)",
-                        },
-                        "legend": {
-                            "orient": "vertical",
-                            "right": "5%",
-                            "top": "center",
-                        },
-                        "series": [
-                            {
-                                "name": "Products by Category",
-                                "type": "pie",
-                                "radius": ["50%", "72%"],
-                                "center": ["35%", "50%"],
-                                "data": data["category_chart_data"],
-                                "label": {
-                                    "show": True,
-                                    "position": "outside",
-                                    "formatter": "{d}%",
-                                    "fontSize": 14,
-                                    "fontWeight": "bold",
-                                    "color": "#374151",
-                                },
-                                "labelLine": {
-                                    "show": True,
-                                },
-                                "emphasis": {
-                                    "itemStyle": {
-                                        "shadowBlur": 10,
-                                        "shadowOffsetX": 0,
-                                        "shadowColor": "rgba(0, 0, 0, 0.3)",
-                                    }
-                                },
-                            }
-                        ],
-                    }).classes("w-full h-80")
+                    ui.echart(_get_category_chart_options(data)).classes("w-full h-80")
 
             with ui.card().classes(
                 "flex-1 min-w-[420px] h-[430px] rounded-3xl p-6 shadow-sm"
@@ -256,32 +288,7 @@ def dashboard_page() -> None:
                         "text-gray-500"
                     )
                 else:
-                    ui.echart({
-                        "tooltip": {
-                            "trigger": "axis",
-                        },
-                        "xAxis": {
-                            "type": "value",
-                            "name": "Units",
-                            "nameLocation": "middle",
-                            "nameGap": 30,
-                            
-                        },
-                        "yAxis": {
-                            "type": "category",
-                            "data": data["location_names"],
-                        },
-                        "series": [
-                            {
-                                "name": "Units",
-                                "type": "bar",
-                                "data": data["location_units"],
-                                "itemStyle": {
-                                    "color": "#4f73df",
-                                },
-                            }
-                        ],
-                    }).classes("w-full h-80")
+                    ui.echart(_get_location_chart_options(data)).classes("w-full h-80")
 
     render_shell(
         title="Dashboard",

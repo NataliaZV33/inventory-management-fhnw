@@ -201,53 +201,76 @@ The application uses **SQLModel** to map domain objects to a SQLite database.
 
 ## ✅ Project Requirements
 
----
-
 ### 1. Browser-based App (NiceGUI)
 
-The application interacts with the user via a modern web interface. Users can:
-- Navigate a Dashboard: View real-time stock statistics and low-stock warnings.
-- Manage Inventory: Create and edit products, categories, and storage locations.
-- Record Movements: Perform "Check-in/Check-out" (Increase/Decrease stock) or "Loan/Return" operations.
-- Generate Reports: Receive an inventory summary or movement log generated as a CSV file.
+The application provides a modern browser-based inventory management system built with NiceGUI. Users can:
 
-**Architecture note:** The browser is a thin client; UI state and business logic (e.g., role-based access and stock calculations) live on the server-side NiceGUI app.
+* Navigate an interactive dashboard with real-time inventory statistics, low-stock alerts, charts, and analytics
+* Manage products, categories, users, and storage locations through a responsive web interface
+* Search, filter, edit, and organize inventory data dynamically
+* Track stock movements and inventory activity directly from the interface
+* Access different functionality depending on Admin or Staff roles
+* Use integrated frontend workflows such as login/logout handling, navigation, and product management
+
+**Architecture note:**
+The browser acts as a thin client, while business logic, authentication, validation, and inventory workflows are handled server-side in the NiceGUI application.
+
+---
 
 ### 2. Data Validation
 
-The application validates all user input to ensure data integrity and a smooth user experience.
-These checks prevent crashes and guide the user to provide correct input, matching the validation requirements:
-- Availability Checks: Prevents reducing stock below zero and validates minimum stock levels.
-- Role-Based Access: Ensures only Admins can delete data or manage users, while Staff can only view and move items.
-- Format Validation: Ensures product quantities are positive integers and return deadlines are valid future dates.
+The application validates user input to ensure data consistency and prevent invalid inventory operations.
+
+Implemented validation features include:
+
+* Preventing negative or invalid stock quantities
+* Minimum stock validation and low-stock warnings
+* Duplicate prevention for users, categories, and storage locations
+* Validation of positive integer quantities
+* Login and password validation with encrypted credentials
+* Role-based permission checks for restricted actions
+
+### Role-Based Access Control
+
+The application differentiates between **Admin** and **Staff** users:
+
+* **Staff users** can manage products, use filters, and edit inventory-related data
+* **Admin users** have additional permissions such as managing categories, storage locations, and users
+* User management pages and administrative actions are hidden from Staff accounts
+* Navigation and UI elements dynamically change depending on the logged-in user role
+
+---
 
 ### 3. Database Management
 
-All relevant data is managed via an ORM (SQLModel). This ensures a clean separation between the database and the Python code. Key entities managed include:
-- Users: Admin and Staff accounts with encrypted credentials.
-- Products & Categories: Managing the relationship between items and their classification (Sale vs. Loan).
-- Movements: A complete audit trail linking every stock change to a specific user and timestamp.
+All relevant data is managed using SQLModel and SQLAlchemy ORM, ensuring a clean separation between database logic and application code.
+
+Managed entities include:
+
+* Users with role-based authentication
+* Products, categories, and storage locations
+* Inventory movement history linked to users and timestamps
+* Product-category and product-location relationships
+* Seeded demo data for development and testing
 
 ### Technology
 
-- Python 3.x  
-- NiceGUI  
-- SQLModel  
-- SQLAlchemy
-- pytest  
+* Python 3.x
+* NiceGUI
+* SQLModel
+* SQLAlchemy
+* SQLite
+* pytest
 
 ---
 
 ### 📚 Libraries Used
 
-- **nicegui** – UI framework  
-- **sqlmodel** – ORM  
-- **sqlalchemy** – database toolkit  
-- **python-dotenv** – configuration  
-- **pytest** – testing  
-- **pytest-cov** – coverage  
-- **csv / pandas** – data export  
-
+* **nicegui** – UI framework
+* **sqlmodel** – ORM
+* **sqlalchemy** – database toolkit
+* **bcrypt** – password hashing
+* **pytest** – testing
 
 ---
 
@@ -255,34 +278,50 @@ All relevant data is managed via an ORM (SQLModel). This ensures a clean separat
 
 ```text
 .
-├── README.md
-├── app
-│   ├── db.py
-│   ├── docs
-│   │   └── ui-images
-│   ├── init_db.py
-│   ├── main.py
-│   ├── models
-│   │   ├── __init__.py
-│   │   ├── category.py
-│   │   ├── storagelocation.py
-│   │   ├── movement.py
-│   │   ├── product.py
-│   │   └── user.py
-│   ├── seed.py
-│   ├── services
-│   │   ├── inventory_service.py
-│   │   ├── product_service.py
-│   │   └── user_service.py
-│   ├── tests
-│   └── views
-│       ├── add_product.py
-│       ├── dashboard.py
-│       ├── movement.py
-│       ├── product_list.py
-│       └── ui.py
-├── inventory.db
-└── requirements.txt
+├── README.md                         # Project overview, setup instructions and documentation
+├── requirements.txt                  # Python dependencies for the project
+├── pytest.ini                        # Pytest configuration
+
+└── app
+    ├── main.py                       # Main entry point of the NiceGUI application
+    ├── init_db.py                    # Initializes the database structure
+    ├── console_app.py                # Optional console version for testing business logic
+
+    ├── data_access
+    │   ├── db.py                     # Database engine and session configuration
+    │   ├── dao.py                    # DAO layer for database access
+    │   └── seed.py                   # Inserts initial test/demo data into the database
+
+    ├── models
+    │   ├── category.py               # SQLModel entity for product categories
+    │   ├── product.py                # SQLModel entity for inventory products
+    │   ├── storagelocation.py        # SQLModel entity for storage locations
+    │   ├── movement.py               # SQLModel entity for stock movements
+    │   └── user.py                   # SQLModel entity for application users
+
+    ├── services
+    │   ├── category_services.py      # Business logic for categories
+    │   ├── dashboard_services.py     # Business logic for dashboard statistics
+    │   ├── location_services.py      # Business logic for storage locations
+    │   ├── movement_services.py      # Business logic for stock movements
+    │   ├── product_services.py       # Business logic for products
+    │   └── user_service.py           # Business logic for users and authentication
+
+    ├── views
+    │   ├── layout.py                 # Shared page layout and navigation shell
+    │   ├── auth_state.py             # Stores the current logged-in user state
+    │   ├── login.py                  # Login page
+    │   ├── dashboard.py              # Dashboard page
+    │   ├── products_page.py          # Product management page
+    │   ├── categories.py             # Category management page
+    │   ├── locations.py              # Storage location management page
+    │   ├── movements.py              # Stock movement and product history page
+    │   └── users.py                  # User management page
+
+    ├── tests                         # Shared pytest fixtures and unit tests
+
+    └── docs                          # Architecture diagrams and UI screenshots
+
 ```
 ---
 
@@ -343,55 +382,99 @@ All relevant data is managed via an ORM (SQLModel). This ensures a clean separat
 
 ## 🧪 Testing
 
-The project includes unit tests, database tests, and integration tests.
+The project includes automated unit and service-level tests implemented with pytest.
 
-**Test mix:**
-- Overall 12 tests
-- Unit tests: validation rules, calculations, and business logic
-- Database tests: persistence and ORM behavior
-- Integration tests: complete workflows
+**Test Scope:**
+Overall 27 automated tests were implemented and executed successfully.
 
-**Example of tested functionality:**
+The tests cover:
+- CategoryServices
+- LocationServices
+- ProductServices
+- UserService
+- MovementService
+
+**Tested Functionality:**
+The following functionalities were tested:
+- Category creation, update, and deletion
+- Storage location management
 - Product creation and validation
-- Category assignment
-- Stock movement handling
-- Prevention of negative stock
-- Loan and return workflows
-- Low stock detection
-- Role validation
-- Data persistence
-- CSV export
+- Product availability checks
+- User authentication and role validation
+- Stock movement creation
+- Validation of invalid product, user, and location references
+- Prevention of invalid stock movements
+- Database persistence and service logic validation
 
-**Template for writing test cases**
+**Test Enviroment:**
+
+The test use:
+- pytest
+- SQLite in-memory database
+- SQLModel ORM
+- pytest fixtures for isolated test data
+
+**Test Execution:**
+
+Command used to execute all tests:
+```bash
+python -m pytest app/tests -v
+```
+
+**Test Result:**
+- 27 tests passed
+- 0 failed
+- 0 errors
+
+## Testing Screenshots
+
+### Categories Page
+![Pytest Screenshot](app/docs/Screenshot%20Tests-main.jpg)
+
+**Test Case Documentation:**
+
+The project documentation includes:
+- detailed test cases
+- automated testing reports
+- pytest execution screenshots
+The documentation files are available in:
+app/docs
+
+**Template for writing test cases:**
 1. Test case ID – unique identifier (e.g., TC_001)
 2. Test case title/description – What is the test about?
-3. Preconditions: Requirements before executing the test
-4. Test steps: Actions to perform
+3. Preconditions – Requirements before executing the test
+4. Test steps – Actions to perform
 5. Test data/input
 6. Expected result
 7. Actual result
 8. Status – pass or fail
-9. Comments – Additional notes or defect found
+9. Comments – Additional notes or detected issues
+
+## 📊 Automated Test Overview
+
+![Automated Test Overview](app/docs/Automated%20Test%20Case%20Overview1.jpg)
+
+
+## 📋 Example Test Cases
+
+![Test Case 1](app/docs/Test%20Cases%201.jpg)
+
+![Test Case 2](app/docs/Test%20Cases_2.jpg)
+
+## 📄 Full Test Reports
+
+- [Open PDF Report](app/docs/Automated%20Testing%20Report%20.pdf)
+- [Automatisierter Testbericht](app/docs/Automatisierter%20Testberich.pdf)
 
 ---
 
 ## 👥 Team & Contributions
 
-| Name            | Contribution          |
-|-----------------|-----------------------|
-| Mahmut Altun    | NiceGUI UI            |
-| Josselyn Cabrera| Database & ORM        |
-| Nataliia Zvarych| Business logic        |
-| Aydin Ada       | Documentation, Testing|
-
-
----
-
-
-## 📝 License
-
-This project is provided for **educational use only** as part of the Advanced Programming module.
-
-
-  
+| Name               | Contribution                                                         |
+|--------------------|----------------------------------------------------------------------|
+| Mahmut Altun       | NiceGUI Frontend development, frontend implementation and product features                |
+| Josselyn Cabrera   | Database architecture, ORM models, login, location and user features |
+| Nataliia Zvarych   | Backend logic, services, dashboard and movement features             |
+| Aydin Ada          | Testing, documentation and category features                         |  
 

@@ -22,13 +22,35 @@ def login_page():
             "p-8 w-96 shadow-lg"
         ):
 
-            ui.label("📦 Lagerverwaltung").classes(
-                "text-3xl font-bold"
-            )
+            with ui.row().classes(
+                "items-center gap-3"
+            ):
 
-            ui.label("Inventarsystem").classes(
-                "text-gray-500 mb-4"
-            )
+                with ui.element("div").classes(
+                    "w-12 h-12 rounded-2xl bg-gradient-to-br "
+                    "from-cyan-400 via-blue-500 to-indigo-600 "
+                    "flex items-center justify-center shadow-md"
+                ):
+
+                    ui.icon(
+                        "inventory_2"
+                    ).classes(
+                        "text-white text-3xl"
+                    )
+
+                with ui.column().classes("gap-0"):
+
+                    ui.label("Inventory").classes(
+                        "text-xl font-extrabold "
+                        "text-[#2f6fb1] leading-tight"
+                    )
+
+                    ui.label(
+                        "Management System"
+                    ).classes(
+                        "text-sm font-semibold "
+                        "text-[#2f6fb1] leading-tight"
+                    )
 
             user_input = ui.input(
                 "Username"
