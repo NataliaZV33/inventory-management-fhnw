@@ -258,34 +258,12 @@ def products_page() -> None:
         table_count_label = None
 
         def get_filtered_rows() -> list[dict]:
-            text = search_value["value"].strip().lower()
-            selected_category = category_filter_value["value"]
-            selected_status = status_filter_value["value"]
-            
-
-            filtered: list[dict] = []
-            for row in all_rows:
-                if selected_category != "all" and str(row.get("category_id")) != str(selected_category):
-                    continue
-                if selected_status != "all" and str(row.get("status", "")).lower() != str(selected_status).lower():
-                    continue
-                
-
-                if text:
-                    haystack = " ".join(
-                        [
-                            str(row.get("name", "")),
-                            str(row.get("category", "")),
-                            str(row.get("storage_location", "")),
-                            str(row.get("status", "")),
-                            str(row.get("product_id", "")),
-                        ]
-                    ).lower()
-                    if text not in haystack:
-                        continue
-
-                filtered.append(row)
-            return filtered
+            return product_service.filter_product_rows(
+                all_rows,
+                search_value["value"],
+                category_filter_value["value"],
+                status_filter_value["value"],
+            )
 
         def refresh_table() -> None:
             filtered = get_filtered_rows()

@@ -135,3 +135,44 @@ class CategoryServices:
                         "empty_categories": len([row for row in rows if row["products"] == 0]),
                         "total_products": sum(row["products"] for row in rows),
                 }
+        
+        def filter_category_rows(
+                self,
+                rows: list[dict],
+                search_text: str,
+                selected_type: str,
+                selected_usage: str,
+        ) -> list[dict]:
+                text = search_text.strip().lower()
+
+                filtered: list[dict] = []
+
+                for row in rows:
+                        if (
+                                selected_type != "all"
+                                and str(row.get("type", "")).lower() != selected_type
+                        ):
+                                continue
+
+                        if selected_usage == "used" and int(row.get("products", 0)) == 0:
+                                continue
+
+                        if selected_usage == "empty" and int(row.get("products", 0)) > 0:
+                                continue
+
+                        if text:
+                                haystack = " ".join(
+                                        [
+                                                str(row.get("category_id", "")),
+                                                str(row.get("name", "")),
+                                                str(row.get("type", "")),
+                                                str(row.get("products", "")),
+                                        ]
+                                ).lower()
+
+                                if text not in haystack:
+                                        continue
+
+                        filtered.append(row)
+
+                return filtered

@@ -208,3 +208,46 @@ class ProductServices:
                 }
             ),
         }
+
+    def filter_product_rows(
+        self,
+        rows: list[dict],
+        search_text: str,
+        selected_category: str,
+        selected_status: str,
+    ) -> list[dict]:
+        text = search_text.strip().lower()
+
+        filtered: list[dict] = []
+
+        for row in rows:
+            if (
+                selected_category != "all"
+                and str(row.get("category_id")) != str(selected_category)
+            ):
+                continue
+
+            if (
+                selected_status != "all"
+                and str(row.get("status", "")).lower()
+                != str(selected_status).lower()
+            ):
+                continue
+
+            if text:
+                haystack = " ".join(
+                    [
+                        str(row.get("name", "")),
+                        str(row.get("category", "")),
+                        str(row.get("storage_location", "")),
+                        str(row.get("status", "")),
+                        str(row.get("product_id", "")),
+                    ]
+                ).lower()
+
+                if text not in haystack:
+                    continue
+
+            filtered.append(row)
+
+        return filtered
