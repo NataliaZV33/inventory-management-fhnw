@@ -475,7 +475,7 @@ app/docs
 
 | Name               | Contribution                                                         |
 |--------------------|----------------------------------------------------------------------|
-| Mahmut Altun       | Frontend development, NiceGUI pages, product features                |
+| Mahmut Altun       | NiceGUI Frontend development, frontend implementation and product features                |
 | Josselyn Cabrera   | Database architecture, ORM models, login, location and user features |
 | Nataliia Zvarych   | Backend logic, services, dashboard and movement features             |
 | Aydin Ada          | Testing, documentation and category features                         |  
