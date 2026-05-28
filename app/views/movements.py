@@ -1,4 +1,5 @@
 from nicegui import ui
+from app.services.category_services import CategoryServices
 from app.views.dashboard import _stat_card
 from app.data_access.db import engine, get_session
 from app.data_access.dao import (
@@ -21,83 +22,85 @@ movement_service = MovementService(
     CategoryDAO(engine),
 )
 
+category_service = CategoryServices(
+    CategoryDAO(engine),
+    ProductDAO(engine),
+)
 
 def _build_rows() -> list[dict]:
     with get_session() as session:
         return movement_service.get_movement_rows(session)
 
+def _load_categories() -> dict:
+    with get_session() as session:
+        categories = category_service.get_all_categories(session)
 
+    return {
+        "all": "All Categories",
+        **{str(category.category_id): category.name for category in categories},
+    }
+
+def _show_product_history_dialog(row: dict) -> None:
+    with ui.dialog() as dialog, ui.card().classes("w-[900px] max-w-full"):
+        ui.label(
+            f"Movement History: {row['product']}"
+        ).classes("text-xl font-semibold")
+
+        history_container = ui.column().classes("w-full gap-2 mt-4")
+
+        try:
+            with get_session() as session:
+                movements = movement_service.get_product_history(
+                    session,
+                    int(row["product_id"]),
+                )
+
+            if not movements:
+                with history_container:
+                    ui.label("No movement history found.").classes("text-gray-500")
+            else:
+                with history_container:
+                    for movement in sorted(
+                        movements,
+                        key=lambda m: m.timestamp,
+                        reverse=True,
+                    ):
+                        with ui.card().classes(
+                            "w-full rounded-xl p-4 border border-gray-200 shadow-none"
+                        ):
+                            ui.label(
+                                f"Movement #{movement.movement_id}"
+                            ).classes("text-lg font-semibold")
+
+                            ui.label(f"Product ID: {movement.product_id}")
+                            ui.label(f"User ID: {movement.user_id}")
+                            ui.label(f"Quantity: {movement.quantity}")
+                            ui.label(f"Type: {movement.movement_type}")
+                            ui.label(f"Note: {movement.note or '-'}")
+                            ui.label(
+                                f"Timestamp: {movement.timestamp}"
+                            ).classes("text-sm text-gray-500")
+
+        except ValueError as error:
+            with history_container:
+                ui.label(str(error)).classes("text-red-500")
+
+        with ui.row().classes("justify-end w-full mt-4"):
+            ui.button("Close", on_click=dialog.close)
+
+    dialog.open()
+
+def _get_movement_statistics(rows: list[dict]) -> dict:
+    return movement_service.get_movement_statistics(rows)
 
 @ui.page("/movements")
 def movements_page() -> None:
     def content() -> None:
         all_rows = _build_rows()
 
-        category_dao = CategoryDAO(engine)
+        category_options = _load_categories()
 
-        with get_session() as session:
-            categories = category_dao.get_all(session)
-
-        def show_product_history_from_row(row: dict) -> None:
-            with ui.dialog() as dialog, ui.card().classes("w-[900px] max-w-full"):
-                ui.label(
-                    f"Movement History: {row['product']}"
-                ).classes("text-xl font-semibold")
-
-                history_container = ui.column().classes("w-full gap-2 mt-4")
-
-                def load_history() -> None:
-                    history_container.clear()
-
-                    try:
-                        with get_session() as session:
-                            movements = movement_service.get_product_history(
-                                session,
-                                int(row["product_id"]),
-                            )
-
-                        if not movements:
-                            with history_container:
-                                ui.label("No movement history found.").classes(
-                                    "text-gray-500"
-                                )
-                            return
-
-                        with history_container:
-                            for movement in sorted(
-                                movements,
-                                key=lambda m: m.timestamp,
-                                reverse=True,
-                            ):
-                                with ui.card().classes(
-                                    "w-full rounded-xl p-4 border border-gray-200 shadow-none"
-                                ):
-                                    ui.label(
-                                        f"Movement #{movement.movement_id}"
-                                    ).classes("text-lg font-semibold")
-
-                                    ui.label(f"Product ID: {movement.product_id}")
-                                    ui.label(f"User ID: {movement.user_id}")
-                                    ui.label(f"Quantity: {movement.quantity}")
-                                    ui.label(f"Type: {movement.movement_type}")
-                                    ui.label(f"Note: {movement.note or '-'}")
-
-                                    ui.label(
-                                        f"Timestamp: {movement.timestamp}"
-                                    ).classes("text-sm text-gray-500")
-
-                    except ValueError as error:
-                        with history_container:
-                            ui.label(str(error)).classes("text-red-500")
-
-                load_history()
-
-                with ui.row().classes("justify-end w-full mt-4"):
-                    ui.button("Close", on_click=dialog.close)
-
-            dialog.open()
-
-        statistics = movement_service.get_movement_statistics(all_rows)
+        statistics = _get_movement_statistics(all_rows)
 
         total_movements = statistics["total_movements"]
         total_quantity = statistics["total_quantity"]
@@ -109,6 +112,7 @@ def movements_page() -> None:
 
         table = None
         table_count_label = None
+
 
         def get_filtered_rows() -> list[dict]:
             return movement_service.filter_movement_rows(
@@ -169,10 +173,6 @@ def movements_page() -> None:
                         "flex-1"
                     )
 
-                    category_options = {
-                        "all": "All Categories",
-                        **{str(c.category_id): c.name for c in categories},
-                    }
 
                     category_select = ui.select(
                         options=category_options,
@@ -317,7 +317,7 @@ def movements_page() -> None:
 
                 table.on(
                     "history",
-                    lambda e: show_product_history_from_row(e.args),
+                    lambda e:_show_product_history_dialog(e.args),
                 )
 
                 with ui.row().classes(

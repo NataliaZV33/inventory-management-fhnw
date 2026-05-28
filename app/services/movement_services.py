@@ -39,12 +39,6 @@ class MovementService:
         movement = StockMovement(**movement_data)
         return self.movement_dao.create(session, movement)
 
-    def get_movement(self, session: Session, movement_id: int) -> StockMovement:
-        movement = self.movement_dao.get(session, movement_id)
-        if not movement:
-            raise ValueError("Movement not found")
-        return movement
-
     def get_all_movements(self, session: Session) -> List[StockMovement]:
         return self.movement_dao.get_all(session)
 
@@ -182,48 +176,3 @@ class MovementService:
         }
 
         return self.create_movement(session, movement_data)
-
-    def update_movement(
-        self,
-        session: Session,
-        movement_id: int,
-        update_data: dict,
-    ) -> StockMovement:
-        movement = self.movement_dao.get(session, movement_id)
-        if not movement:
-            raise ValueError("Movement not found")
-
-        if "product_id" in update_data:
-            product = self.product_dao.get(session, update_data["product_id"])
-            if not product:
-                raise ValueError("Product not found")
-
-        if "user_id" in update_data:
-            user = self.user_dao.get(session, update_data["user_id"])
-            if not user:
-                raise ValueError("User not found")
-
-        updated = self.movement_dao.update(session, movement_id, update_data)
-
-        if not updated:
-            raise ValueError("Update failed")
-
-        return updated
-
-    def delete_movement(self, session: Session, movement_id: int) -> bool:
-        result = self.movement_dao.delete(session, movement_id)
-        if not result:
-            raise ValueError("Movement not found")
-        return result
-
-    def get_movements_by_user(
-        self,
-        session: Session,
-        user_id: int,
-    ) -> List[StockMovement]:
-        all_movements = self.movement_dao.get_all(session)
-        return [m for m in all_movements if m.user_id == user_id]
-
-    def get_movements_by_date(self, session: Session, date) -> List[StockMovement]:
-        all_movements = self.movement_dao.get_all(session)
-        return [m for m in all_movements if m.timestamp.date() == date]
