@@ -10,6 +10,26 @@ Dieses Projekt wurde im Rahmen des Moduls Objektorientierte Programmierung im St
 
 ---
 
+## 📖 Table of Contents
+
+- 📝 Application Requirements
+- 📖 Scenario
+- 📖 User Stories
+- 🧩 Use Cases
+- 🏛️ High Level Package Diagram
+- 🏗️ Architecture
+- 🗄️ Database and ORM
+- ✅ Project Requirements
+- 📂 Repository Structure
+- 🚀 How to Run
+- 💻 Usage
+- 🧪 Testing
+- 👥 Team & Contributions
+- 📝 License
+
+---
+
+
 ## 📝 Application Requirements
 
 In small and medium-sized enterprises, inventory management is often performed manually or with inadequate tools. This leads to:
