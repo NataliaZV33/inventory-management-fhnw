@@ -14,7 +14,7 @@ Dieses Projekt wurde im Rahmen des Moduls Objektorientierte Programmierung im St
 [🧐 About the Project](#-about-the-project)
 
 - [📝 Application Requirements](#-application-Requirements)
-- 📖 Scenario
+- [📖 Scenario]
 - 📖 User Stories
 - 🧩 Use Cases
 - 🏛️ High Level Package Diagram
