@@ -505,7 +505,7 @@ The application follows a layered architecture and uses ORM-based database commu
 - Create and activate a virtual environment:
    - **macOS/Linux:**
       ```bash
-      python3 -m venv .venv
+      python -m venv .venv
       source .venv/bin/activate
       ```
    - **Windows:**
@@ -542,7 +542,7 @@ The application follows a layered architecture and uses ORM-based database commu
 
 ### 4. Demo Login
 
-## Demo credentials (seeded)
+### Demo credentials (seeded)
 
 - Admin: `Admin` / `admin123`
 - Staff: `Staff` / `staff123`
