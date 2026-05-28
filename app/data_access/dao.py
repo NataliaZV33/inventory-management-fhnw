@@ -65,8 +65,8 @@ class ProductDAO(BaseDAO):
         return True
     
     def get_by_category_id(self, session: Session, category_id: int) -> List[Product]:
-            statement = select(Product).where(Product.category_id == category_id)
-            return session.exec(statement).all()    
+        statement = select(Product).where(Product.category_id == category_id)
+        return session.exec(statement).all()    
 
 
 # This class helps work with Category objects in the database
@@ -147,7 +147,6 @@ class StorageLocationDAO(BaseDAO):
 
 # This class helps work with StockMovement objects in the database
 class StockMovementDAO(BaseDAO):
-
 
     def __init__(self, engine: Engine):
         super().__init__(engine)

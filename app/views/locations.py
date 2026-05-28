@@ -349,21 +349,13 @@ def locations_page() -> None:
                 table.on("delete-location", lambda e: _confirm_delete_location(e.args))
 
             def apply_filters():
-                filtered = all_rows.copy()
 
-                if utilization_filter.value == "Low":
-                    filtered = [row for row in filtered if row["utilization"] < 30]
-                elif utilization_filter.value == "Medium":
-                    filtered = [row for row in filtered if 30 <= row["utilization"] <= 70]
-                elif utilization_filter.value == "High":
-                    filtered = [row for row in filtered if row["utilization"] > 70]
+                table.rows = location_service.filter_location_rows(
+                    all_rows,
+                    utilization_filter.value,
+                    products_filter.value,
+                )
 
-                if products_filter.value == "Empty":
-                    filtered = [row for row in filtered if row["products"] == 0]
-                elif products_filter.value == "With Products":
-                    filtered = [row for row in filtered if row["products"] > 0]
-
-                table.rows = filtered
                 table.update()
 
             utilization_filter.on("update:model-value", lambda _: apply_filters())
