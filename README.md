@@ -11,8 +11,9 @@ Dieses Projekt wurde im Rahmen des Moduls Objektorientierte Programmierung im St
 ---
 
 ## 📖 Table of Contents
+[🧐 About the Project](#-about-the-project)
 
-- 📝 Application Requirements
+- [📝 Application Requirements](#-application-Requirements)
 - 📖 Scenario
 - 📖 User Stories
 - 🧩 Use Cases
