@@ -471,10 +471,19 @@ app/docs
 
 ## 👥 Team & Contributions
 
-| Name               | Contribution                                                         |
-|--------------------|----------------------------------------------------------------------|
-| Mahmut Altun       | NiceGUI Frontend development, frontend implementation and product features                |
-| Josselyn Cabrera   | Database architecture, ORM models, login, location and user features |
-| Nataliia Zvarych   | Backend logic, services, dashboard and movement features             |
-| Aydin Ada          | Testing, documentation and category features                         |  
+We are a team of students from **FHNW** (University of Applied Sciences and Arts Northwestern Switzerland).
 
+| Avatar | Name | Contribution  | GitHub |
+| :---: | :--- | :--- | :--- |
+| 👨‍💻 | Mahmut Altun       | NiceGUI Frontend development, frontend implementation and product features|[@mahmutaltun25]https://github.com/mahmutaltun25| 
+| 👩‍💻| Josselyn Cabrera   | Database architecture, ORM models, login, location and user features |[@Jossych18]https://github.com/Jossych18| 
+| 👩‍💻| Nataliia Zvarych   | Backend logic, services, dashboard and movement features             |[@NataliiaZvarych](https://github.com/NataliiaZvarych)| 
+| 👨‍💻| Aydin Ada          | Testing, documentation and category features                         |[@AydinAdaFHNW](https://github.com/AydinAdaFHNW) | 
+
+
+
+---
+
+## 📝 License
+
+Distributed under the **MIT License**. See `LICENSE` for more information.
