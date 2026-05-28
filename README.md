@@ -138,7 +138,7 @@ ___
 
 ## 🏛️ High level package diagram
 ![Dashboard Screenshot](app/docs/architecture-diagrams/hige-level-package-diagram.png.png)
-## 🏛️ Architecture
+## 🏗️ Architecture
 ![UML Class Diagram](app/docs/architecture-diagrams/Class_diagram.drawio.png)
 
 ### Layers
@@ -475,8 +475,8 @@ We are a team of students from **FHNW** (University of Applied Sciences and Arts
 
 | Avatar | Name | Contribution  | GitHub |
 | :---: | :--- | :--- | :--- |
-| 👨‍💻 | Mahmut Altun       | NiceGUI Frontend development, frontend implementation and product features|[@mahmutaltun25]https://github.com/mahmutaltun25| 
-| 👩‍💻| Josselyn Cabrera   | Database architecture, ORM models, login, location and user features |[@Jossych18]https://github.com/Jossych18| 
+| 👨‍💻 | Mahmut Altun       | NiceGUI Frontend development, frontend implementation and product features|[@mahmutaltun25](https://github.com/mahmutaltun25)| 
+| 👩‍💻| Josselyn Cabrera   | Database architecture, ORM models, login, location and user features |[@Jossych18](https://github.com/Jossych18)| 
 | 👩‍💻| Nataliia Zvarych   | Backend logic, services, dashboard and movement features             |[@NataliiaZvarych](https://github.com/NataliiaZvarych)| 
 | 👨‍💻| Aydin Ada          | Testing, documentation and category features                         |[@AydinAdaFHNW](https://github.com/AydinAdaFHNW) | 
 
