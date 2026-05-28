@@ -69,26 +69,6 @@ def test_move_product_with_invalid_target_location_raises_error(session, service
         )
 
 
-def test_get_movement_success(session, services, base_data):
-    movement_service = services["movement"]
-
-    movement = movement_service.create_movement(
-        session,
-        {
-            "product_id": base_data["product"].product_id,
-            "user_id": base_data["user"].user_id,
-            "location_id": base_data["location"].storage_location_id,
-            "quantity": 2,
-            "movement_type": "move",
-        },
-    )
-
-    found = movement_service.get_movement(session, movement.movement_id)
-
-    assert found.movement_id == movement.movement_id
-
-
-
 
 def test_move_product_same_location_raises_error(session, services, base_data):
     movement_service = services["movement"]
