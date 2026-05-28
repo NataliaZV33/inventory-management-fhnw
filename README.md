@@ -132,20 +132,20 @@ ___
 ## Login
 ![Products](app/docs/architecture-diagrams/login.png)
 
-## Categories
-![Categories](app/docs/architecture-diagrams/categories.png)
-
 ## Products
 ![Products](app/docs/architecture-diagrams/products.png)
 
-## Users
-![Users](app/docs/architecture-diagrams/user.png)
+## Categories
+![Categories](app/docs/architecture-diagrams/categories.png)
+
+## Locations
+![Locations](app/docs/architecture-diagrams/locations.png)
 
 ## Movements
 ![Movements](app/docs/architecture-diagrams/movements.png)
 
-## Locations
-![Locations](app/docs/architecture-diagrams/locations.png)
+## Users
+![Users](app/docs/architecture-diagrams/user.png)
 ---
 
 ## 🏛️ High level package diagram
