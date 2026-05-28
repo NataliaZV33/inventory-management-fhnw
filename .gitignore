@@ -6,7 +6,7 @@ __pycache__/
 *.pyc
 
 # Database
-*.db
+#*.db
 
 # OS files
 .DS_Store
