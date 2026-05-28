@@ -1,6 +1,4 @@
-# Inventory Management Projekt - Dokumentation Vorlage
-
-# 📦 Inventory Management Project
+# 📦 Inventory Management Projekt - Dokumentation Vorlage
 
 ![Dashboard Screenshot](app/docs/architecture-diagrams/dashboard.png)
 
@@ -288,7 +286,7 @@ The application currently supports the following features:
 - Modular and extensible structure
 - Use of an ORM (SQLModel)
 - Backend-first approach
-- Preparation for future UI integration
+- Preparation for future feature extensions
 
 ### Patterns Used
 
@@ -501,8 +499,6 @@ The application follows a layered architecture and uses ORM-based database commu
 
 ### How to Run
 
-> 🚧 Adjust to your project.
-
 ### 1. Project Setup
 - Python 3.13 (or the course version) is required
 - Create and activate a virtual environment:
@@ -525,16 +521,25 @@ The application follows a layered architecture and uses ORM-based database commu
 - Ensure the SQLite database is available.
 - If needed, initialize and seed the database:
    ```bash
-   python app/init_db.py
-   python app/seed.py
+  python3 -m app.seedData --init-db
+  python3 -m app.seedData --seed
+  python3 -m app.seedData --init-db --seed
    ```
 
 ### 3. Launch
 - Start the NiceGUI app:
    ```bash
-   python app/main.py
+   python3 -m app.main
    ```
 - Open the URL printed in the console.
+  ### 4. Demo Login
+
+## Admin
+Username: admin
+Password: admin123
+## Staff
+Username: staff
+Password: staff123
 
 ### 4. Usage (document as steps)
 
