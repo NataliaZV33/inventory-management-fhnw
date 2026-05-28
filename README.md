@@ -5,6 +5,25 @@
 ![Dashboard Screenshot](app/docs/architecture-diagrams/dashboard.png)
 
 ---
+## 📖 Table of Contents
+
+* [📌 Project Overview](#-project-overview)
+* [🎯 Project Goals](#-project-goals)
+* [⚙️ Core Functionalities](#️-core-functionalities)
+* [📖 User Stories](#-user-stories)
+* [🧩 Use Cases](#-use-cases)
+* [🏛️ High Level Package Diagram](#️-high-level-package-diagram)
+* [🏗️ Architecture](#️-architecture)
+* [🗄️ Database and ORM](#️-database-and-orm)
+* [✅ Project Requirements](#-project-requirements)
+* [🛠️ Technologies Used](#️-technologies-used)
+* [📂 Repository Structure](#-repository-structure)
+* [🚀 How to Run](#-how-to-run)
+* [🧪 Testing](#-testing)
+* [👥 Team & Contributions](#-team--contributions)
+* [📝 License](#-license)
+
+---
 # 📌 Project Overview
 
 ## Motivation and Justification of the Topic
