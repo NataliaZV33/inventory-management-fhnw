@@ -129,6 +129,9 @@ ___
 
 ### Wireframes / Mockups
 
+## Login
+![Products](app/docs/architecture-diagrams/login.png)
+
 ## Categories
 ![Categories](app/docs/architecture-diagrams/categories.png)
 
