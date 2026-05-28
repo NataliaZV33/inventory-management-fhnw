@@ -5,125 +5,222 @@
 ![Dashboard Screenshot](app/docs/architecture-diagrams/dashboard.png)
 
 ---
+# 📌 Project Overview
 
-Dieses Projekt wurde im Rahmen des Moduls Objektorientierte Programmierung im Studiengang Wirtsachtsinformatik an der FHNW entwickelt. Ziel des Projekts ist die Konzeption und Umsetzung eines strukturierten Backend-Systems unter Einsatz moderner Python-Technologien, klarer Architekturprinzipien sowie einer ORM-basierten Datenbankanbindung.
+## Motivation and Justification of the Topic
+
+Inventory management is a common challenge in many small and medium-sized businesses.  
+In many cases, stock is still managed manually using spreadsheets or paper-based systems, which often leads to:
+
+- inconsistent or duplicated data,
+- missing transparency of stock levels,
+- difficulties tracking inventory movements,
+- inefficient organization of storage locations,
+- and limited control over user responsibilities.
+
+For this reason, we decided to develop an **Inventory Management System** that centralizes inventory-related processes in a single application.
+
+The topic was chosen because it combines several important software engineering concepts covered in the Object-Oriented Programming module, including:
+
+- object-oriented design,
+- layered architecture,
+- database management,
+- ORM integration,
+- user management,
+- validation logic,
+- and interactive user interfaces.
+
+Additionally, the project reflects a realistic business scenario and allowed us to implement both backend logic and frontend interaction in a practical way.
 
 ---
 
-## 📝 Application Requirements
+# 🎯 Project Goals
 
-In small and medium-sized enterprises, inventory management is often performed manually or with inadequate tools. This leads to:
-- Inconsistent data
-- Lack of transparency in stock levels
-- Poor traceability of movements
+The main goal of the project is to design and implement a structured and maintainable inventory management application using modern Python technologies.
 
-A structured system is necessary to store and manage data reliably.
+The system should provide:
+
+- reliable inventory tracking,
+- centralized data management,
+- role-based user management,
+- inventory movement tracking,
+- filtering and search functionality,
+- low-stock monitoring,
+- and a modern browser-based interface.
+
+Another important objective was to apply clean software architecture principles by separating responsibilities into:
+
+- Models
+- DAO Layer
+- Service Layer
+- View Layer
+
+This layered architecture improves maintainability, scalability, readability, and separation of concerns.
 
 ---
 
-### 📖 Scenario
+# ⚙️ Core Functionalities
 
-The application allows users to:
+The application currently supports the following features:
 
-- Manage products, categories, and storage locations  
-- Record inventory movements  
-- Track stock levels and detect low stock  
-- Manage loans and returns of items  
-- Store all data in a relational database  
-- Export data for reporting purposes  
+## 📦 Inventory Management
+
+- Create, edit, and delete products
+- Organize products into categories
+- Assign products to storage locations
+- Track stock quantities
 
 ---
 
-## 📖 User Stories
+## 🔄 Inventory Movements
 
-### 1. Manage Products
+- Record stock IN and OUT movements
+- Track movement history
+- Store timestamps and responsible users
+
+---
+
+## 👥 User Management
+
+- Create and manage users
+- Assign roles (Admin / Staff)
+- Reset passwords
+- Display online/offline user status
+
+---
+
+## 🔍 Filtering and Search
+
+- Filter users by role and status
+- Filter storage locations by utilization and product availability
+- Search dynamically across entities
+
+---
+
+## 📊 Statistics and Monitoring
+
+- Display total inventory movements
+- Show most active users
+- Monitor users without movements
+- Detect low-stock products
+
+---
+
+## 🗄️ Data Management
+
+- Store data in a relational SQLite database
+- Use SQLModel and SQLAlchemy ORM
+- Seed demo data for testing and development
+
+---
+
+# 📖 User Stories
+
+## 1. Manage Products
+
 **As a user, I want to create and manage products.**
 
-- **Inputs:** Product name, category, storage location 
-- **Outputs:** Stored product
+- **Inputs:** Product name, category, storage location, quantity
+- **Outputs:** Stored and updated product entries
 
-___
+---
 
-### 2. Manage Categories and Storage Locations
+## 2. Manage Categories and Storage Locations
+
 **As a user, I want to define categories and storage locations.**
 
-- **Input:** Category/storage location data
-- **Output:** Stored entries
+- **Inputs:** Category data, storage location data
+- **Outputs:** Stored categories and locations
 
 ---
 
-### 3. Record Inventory Movements
-**As a user, I want to document movements in the inventory.**
+## 3. Record Inventory Movements
 
-- **Input:** Product, quantity, user
-- **Output:** Movement record
+**As a user, I want to document inventory movements in the system.**
 
----
-
-### 4. Manage Users
-**As a user, I want to manage users.**
-
-- **Input:** User data
-- **Output:** Stored user
+- **Inputs:** Product, quantity, movement type, responsible user
+- **Outputs:** Movement record with timestamp
 
 ---
 
-### 5. Monitor Low Stock
+## 4. Manage Users and Roles
+
+**As an admin, I want to manage users and assign roles.**
+
+- **Inputs:** User information, role selection, password reset
+- **Outputs:** Updated user accounts and permissions
+
+---
+
+## 5. Monitor Low Stock
+
 **As a user, I want to receive alerts when stock levels are low so that I can reorder items in time.**
 
-- **Inputs:** Product ID, current quantity, minimum stock level.
-- **Outputs:** Visual low stock warning in the UI.
+- **Inputs:** Product quantity, minimum stock level
+- **Outputs:** Visual low-stock warning in the UI
 
 ---
 
-### 6. Loan and Return Items
-**As a staff member, I want to borrow and return products to track their current usage.**
+## 6. View Inventory History
 
-- **Inputs:** Product, staff member (user), return deadline.
-- **Outputs:** Updated movement record and loan status.
+**As an admin, I want to see inventory movement history to track changes and responsibilities.**
 
----
-
-### 7. Export Data (Admin only)
-**As an admin, I want to export product lists and movement data to CSV for external reporting.**
-
-- **Inputs:** Selection of data (Products or Movements), date range. 
-- **Outputs:** Generated CSV file.
+- **Inputs:** Product ID, user ID, movement filters
+- **Outputs:** Movement records with timestamps and responsible users
 
 ---
 
-### 8. View Inventory History
-**As an admin, I want to see a log of all past movements to track who changed what and when.**
+## 7. Search and Filter Data
 
-- **Inputs:** Product ID or User ID.
-- **Outputs:** List of movements with timestamps and responsible users.
+**As a user, I want to quickly search and filter products, locations, and users.**
+
+- **Inputs:** Search text, role filters, status filters
+- **Outputs:** Dynamically filtered tables and results
 
 ---
 
-### 9. Manage Specific Categories (Sub-types)
-**As an admin, I want to define if a category is for sale or for loan to apply different rules.**
+## 8. Monitor User Activity
 
-- **Inputs:** Category name, type (SaleCategory or LoanCategory), specific attributes like return deadline or min stock level.
-- **Outputs:** Specialized category entry.
+**As an admin, I want to monitor user activity and online status information.**
+
+- **Inputs:** User movement records and login activity
+- **Outputs:** Activity dashboard with statistics and status overview
 
 ---
 
 ## 🧩 Use Cases
 
-![Use Case Diagram](app/docs/architecture-diagrams/use_case_diagram.png)
+<img width="1536" height="1024" alt="Use case" src="https://github.com/user-attachments/assets/35b73d16-881f-480e-a797-b57ad84f8c3c" />
 
-### Main Use Cases
 
-- Manage inventory entities (CRUD)  
-- Process goods transactions (in/out)  
-- Manage loans and returns  
-- Audit and export history (admin)  
-- User authentication and roles  
+## Main Use Cases
 
-### Actors
+- Manage inventory entities (CRUD operations)
+- Process inventory movements (stock in / stock out)
+- Monitor stock levels and low-stock alerts
+- Search and filter products, users, and locations
+- Manage users and roles (admin)
+- Monitor user activity and online status
+- View inventory movement history
 
-- Staff
-- Admin
+---
+
+## Actors
+
+### **Staff**
+
+- Manage products and inventory
+- Record stock movements
+- Search and filter inventory data
+- - Access inventory history and dashboard information
+
+---
+
+### **Admin**
+
+- Manage users and permissions
+- Monitor user activity and statistics
+- Access inventory history and dashboard information
 
 ---
 
@@ -185,9 +282,11 @@ ___
 
 ![ER Diagram](app/docs/architecture-diagrams/er_diagram.png)
 
-The application uses **SQLModel** to map domain objects to a SQLite database.
+The application uses **SQLModel** and **SQLAlchemy ORM** to map domain objects to a SQLite database while maintaining a clean separation between business logic and persistence logic.
 
-### Entities
+---
+
+## Entities
 
 - `Product`
 - `Category`
@@ -195,84 +294,128 @@ The application uses **SQLModel** to map domain objects to a SQLite database.
 - `User`
 - `StockMovement`
 
+---
+
 ## Relationships
 
 ### 1. One-to-Many (1→n)
 
-- `Category` → `Product`: One category (e.g., "Electronics") contains many products.
-- `StorageLocation` → `Product`: One shelf or room holds many different items.
-- `User` → `StockMovement`: One person can perform many stock changes.
-- `Product` → `StockMovement``: One item has a long history of many ins and outs.
+- `Category` → `Product`  
+  One category can contain many products.
 
-### 2. Inheritance ("Is-A")
+- `StorageLocation` → `Product`  
+  One storage location can contain multiple products.
 
-- `User` ← `Admin` / `Staff`: An Admin is a User with extra permissions.
-- `Category` ← `SaleCategory` / `LoanCategory`: A LoanCategory is a Category with a return deadline.
+- `User` → `StockMovement`  
+  One user can perform many inventory movements.
+
+- `Product` → `StockMovement`  
+  One product can have multiple movement records over time.
 
 ---
 
-## ✅ Project Requirements
+## Role-Based User Management
 
-### 1. Browser-based App (NiceGUI)
+The application uses role-based access control with two user roles:
 
-The application provides a modern browser-based inventory management system built with NiceGUI. Users can:
+- `Admin`
+- `Staff`
 
-* Navigate an interactive dashboard with real-time inventory statistics, low-stock alerts, charts, and analytics
-* Manage products, categories, users, and storage locations through a responsive web interface
-* Search, filter, edit, and organize inventory data dynamically
-* Track stock movements and inventory activity directly from the interface
-* Access different functionality depending on Admin or Staff roles
-* Use integrated frontend workflows such as login/logout handling, navigation, and product management
+Admin users have additional permissions such as:
 
-**Architecture note:**
+- Managing users and roles
+- Monitoring user activity
+- Manage Categories, Locations, Movements
+- Set login Password
+
+---
+
+# ✅ Project Requirements
+
+## 1. Browser-based Application (NiceGUI)
+
+The application provides a modern browser-based inventory management system built with **NiceGUI**.
+
+Users can:
+
+- Navigate through an interactive dashboard with inventory statistics and activity monitoring
+- Manage products, categories, users, and storage locations
+- Search, filter, edit, and organize inventory data dynamically
+- Record inventory movements directly from the web interface
+- Monitor low-stock products and movement history
+- Access role-based functionality depending on Admin or Staff permissions
+- Use integrated login/logout workflows and user management features
+
+**Architecture note:**  
 The browser acts as a thin client, while business logic, authentication, validation, and inventory workflows are handled server-side in the NiceGUI application.
 
 ---
 
-### 2. Data Validation
+## 2. Data Validation
 
 The application validates user input to ensure data consistency and prevent invalid inventory operations.
 
 Implemented validation features include:
 
-* Preventing negative or invalid stock quantities
-* Minimum stock validation and low-stock warnings
-* Duplicate prevention for users, categories, and storage locations
-* Validation of positive integer quantities
-* Login and password validation with encrypted credentials
-* Role-based permission checks for restricted actions
-
-### Role-Based Access Control
-
-The application differentiates between **Admin** and **Staff** users:
-
-* **Staff users** can manage products, use filters, and edit inventory-related data
-* **Admin users** have additional permissions such as managing categories, storage locations, and users
-* User management pages and administrative actions are hidden from Staff accounts
-* Navigation and UI elements dynamically change depending on the logged-in user role
+- Preventing negative or invalid stock quantities
+- Low-stock monitoring and validation
+- Duplicate prevention for users, categories, and storage locations
+- Validation of positive integer quantities
+- Login and password validation with encrypted credentials
+- Role-based permission checks for restricted actions
+- Filter and search validation for dynamic tables
 
 ---
 
-### 3. Database Management
+## 3. Role-Based Access Control
 
-All relevant data is managed using SQLModel and SQLAlchemy ORM, ensuring a clean separation between database logic and application code.
+The application differentiates between **Admin** and **Staff** users.
+
+### Staff users can:
+
+- Manage products
+- Record stock movements
+- Use search and filter functions
+- Access inventory history and dashboard statistics
+
+### Admin users additionally can:
+
+- Manage categories, locations, movements and users
+- Change user roles
+- Reset passwords
+- View user activity and online status
+
+Navigation and UI components dynamically adapt depending on the logged-in user role.
+
+---
+
+## 4. Database Management
+
+All relevant data is managed using **SQLModel** and **SQLAlchemy ORM**, ensuring a clean separation between database logic and application code.
 
 Managed entities include:
 
-* Users with role-based authentication
-* Products, categories, and storage locations
-* Inventory movement history linked to users and timestamps
-* Product-category and product-location relationships
-* Seeded demo data for development and testing
+- Users with role-based authentication
+- Products, categories, and storage locations
+- Inventory movement history linked to users and timestamps
+- Product-category and product-location relationships
+- Seeded demo data for development and testing
 
-### Technology
+---
 
-* Python 3.x
-* NiceGUI
-* SQLModel
-* SQLAlchemy
-* SQLite
-* pytest
+# 🛠️ Technologies Used
+
+The project was implemented using:
+
+- Python 3.x
+- NiceGUI
+- SQLModel
+- SQLAlchemy
+- SQLite
+- bcrypt
+- pytest
+
+The application follows a layered architecture and uses ORM-based database communication to ensure clean separation between business logic and persistence logic.
 
 ---
 
