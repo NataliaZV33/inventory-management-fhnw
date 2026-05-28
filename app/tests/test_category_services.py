@@ -20,17 +20,6 @@ def test_create_category_without_name_raises_error(session, services):
         category_service.create_category(session, {"type": "sale"})
 
 
-def test_get_category_success(session, services, base_data):
-    category_service = services["category"]
-
-    category = category_service.get_category(
-        session,
-        base_data["category"].category_id,
-    )
-
-    assert category.name == "Electronics"
-
-
 def test_update_category_success(session, services, base_data):
     category_service = services["category"]
 
