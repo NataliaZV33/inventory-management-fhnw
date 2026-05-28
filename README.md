@@ -464,7 +464,7 @@ app/docs
 
 ## 📄 Full Test Reports
 
-- [Open PDF Report](app/docs/Automated%20Testing%20Report%20.pdf)
+- [Automated Testing Report](app/docs/Automated%20Testing%20Report%20.pdf)
 - [Automatisierter Testbericht](app/docs/Automatisierter%20Testberich.pdf)
 
 ---
