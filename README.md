@@ -543,18 +543,18 @@ Password: staff123
 
 ### 4. Usage (document as steps)
 
-> 🚧 Describe the main application workflows
+The application workflow typically follows these steps:
 
+1. Open the dashboard in the browser.
+2. Log in as Admin or Staff user.
+3. Create categories and storage locations.
+4. Add and manage products.
+5. Record stock movements (stock in / stock out).
+6. Monitor inventory statistics and low-stock warnings.
+7. Search and filter products, users, and locations.
+8. Manage users and permissions (admin only).
 
-1. Open the dashboard in the browser
-2. Create categories and storage locations
-3. Add new products and assign them
-4. Record stock movements (check-in / check-out)
-5. Perform loan and return operations
-6. Monitor low stock warnings
-7. Export data to CSV (admin only)
-
-> 🚧 Add UI screenshots of the main screens (dashboard, products, movements)
+UI screenshots and interface examples are available in the **Wireframes / Mockups** section above.
 
 
 ---
