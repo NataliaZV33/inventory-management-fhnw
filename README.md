@@ -535,12 +535,10 @@ The application follows a layered architecture and uses ORM-based database commu
 - Open the URL printed in the console.
   ### 4. Demo Login
 
-## Admin
-Username: admin
-Password: admin123
-## Staff
-Username: staff
-Password: staff123
+## Demo credentials (seeded)
+
+- Admin: `Admin` / `admin123`
+- Staff: `Staff` / `staff123`
 
 ### 4. Usage (document as steps)
 

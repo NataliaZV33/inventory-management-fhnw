@@ -34,22 +34,12 @@ def seed_database():
 
         users = [
             User(
-                name="Nataliia",
+                name="Admin",
                 role="admin",
                 password_hash=hash_password("admin123"),
             ),
             User(
-                name="Josselyn",
-                role="admin",
-                password_hash=hash_password("admin123"),
-            ),
-            User(
-                name="Mahmut",
-                role="staff",
-                password_hash=hash_password("staff123"),
-            ),
-            User(
-                name="Aydin",
+                name="Staff",
                 role="staff",
                 password_hash=hash_password("staff123"),
             ),
