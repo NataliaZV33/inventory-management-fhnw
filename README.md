@@ -327,8 +327,6 @@ Managed entities include:
 
 ### How to Run
 
-> 🚧 Adjust to your project.
-
 ### 1. Project Setup
 - Python 3.13 (or the course version) is required
 - Create and activate a virtual environment:
@@ -351,16 +349,25 @@ Managed entities include:
 - Ensure the SQLite database is available.
 - If needed, initialize and seed the database:
    ```bash
-   python app/init_db.py
-   python app/seed.py
+  python3 -m app.seedData --init-db
+  python3 -m app.seedData --seed
+  python3 -m app.seedData --init-db --seed
    ```
 
 ### 3. Launch
 - Start the NiceGUI app:
    ```bash
-   python app/main.py
+   python3 -m app.main
    ```
 - Open the URL printed in the console.
+  ### 4. Demo Login
+
+## Admin
+Username: admin
+Password: admin123
+## Staff
+Username: staff
+Password: staff123
 
 ### 4. Usage (document as steps)
 
