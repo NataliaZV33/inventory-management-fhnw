@@ -61,15 +61,6 @@ class ProductServices:
 
         return created_product
 
-    def get_product(self, session: Session, product_id: int) -> Product:
-        """
-        Get a single product by its ID.
-        """
-        product = self.product_dao.get(session, product_id)
-        if not product:
-            raise ValueError("Product not found")
-        return product
-
     def get_all_products(self, session: Session) -> List[Product]:
         """
         Get all products from the database.
@@ -167,26 +158,6 @@ class ProductServices:
         if not product:
             raise ValueError("Product not found")
         return product.quantity > 0 and product.status == "active"
-
-    def get_product_details(self, session: Session, product_id: int) -> dict:
-        """
-        Get detailed information about a product, including category and location.
-        """
-        product = self.product_dao.get(session, product_id)
-        if not product:
-            raise ValueError("Product not found")
-        category = self.category_dao.get(session, product.category_id)
-        location = self.location_dao.get(session, product.storage_location_id)
-        return {
-            "product_id": product.product_id,
-            "name": product.name,
-            "description": product.description,
-            "quantity": product.quantity,
-            "minimum_stock": product.minimum_stock,
-            "status": product.status,
-            "category": category.name if category else None,
-            "storage_location": location.name if location else None,
-        }
     
     def build_product_rows(self, session: Session) -> list[dict]:
         products = self.get_all_products(session)
@@ -215,6 +186,7 @@ class ProductServices:
             )
 
         return rows
+   
     def get_product_statistics(self, rows: list[dict]) -> dict:
         return {
             "total_products": len(rows),
@@ -236,3 +208,46 @@ class ProductServices:
                 }
             ),
         }
+
+    def filter_product_rows(
+        self,
+        rows: list[dict],
+        search_text: str,
+        selected_category: str,
+        selected_status: str,
+    ) -> list[dict]:
+        text = search_text.strip().lower()
+
+        filtered: list[dict] = []
+
+        for row in rows:
+            if (
+                selected_category != "all"
+                and str(row.get("category_id")) != str(selected_category)
+            ):
+                continue
+
+            if (
+                selected_status != "all"
+                and str(row.get("status", "")).lower()
+                != str(selected_status).lower()
+            ):
+                continue
+
+            if text:
+                haystack = " ".join(
+                    [
+                        str(row.get("name", "")),
+                        str(row.get("category", "")),
+                        str(row.get("storage_location", "")),
+                        str(row.get("status", "")),
+                        str(row.get("product_id", "")),
+                    ]
+                ).lower()
+
+                if text not in haystack:
+                    continue
+
+            filtered.append(row)
+
+        return filtered

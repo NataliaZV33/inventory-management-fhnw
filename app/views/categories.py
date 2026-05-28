@@ -215,6 +215,7 @@ def _delete_category(category_id: int) -> None:
             color="red",
         )
 
+
 @ui.page("/categories")
 def categories_page() -> None:
 
@@ -223,6 +224,23 @@ def categories_page() -> None:
         rows = data["rows"]
         stats = data["stats"]
         is_admin = _get_user_role() == "admin"
+
+        search_value = {"value": ""}
+        type_filter_value = {"value": "all"}
+        usage_filter_value = {"value": "all"}
+
+        table = None
+        table_count_label = None
+
+        def get_filtered_rows() -> list[dict]:
+            return category_service.filter_category_rows(
+                rows,
+                search_value["value"],
+                type_filter_value["value"],
+                usage_filter_value["value"],
+        )
+
+
 
         with ui.card().classes(
             "rounded-3xl p-6 shadow-sm w-full"
@@ -298,6 +316,8 @@ def categories_page() -> None:
                 )
 
                 return
+            
+            filtered_rows = get_filtered_rows()
 
             table = ui.table(
                 columns=[
@@ -305,29 +325,34 @@ def categories_page() -> None:
                         "name": "category_id",
                         "label": "ID",
                         "field": "category_id",
+                        "sortable": True,
                     },
                     {
                         "name": "name",
                         "label": "Name",
                         "field": "name",
+                        "sortable": True,
                     },
                     {
                         "name": "type",
                         "label": "Type",
                         "field": "type",
+                        "sortable": True,
                     },
                     {
                         "name": "products",
                         "label": "Products",
                         "field": "products",
+                        "sortable": True,
                     },
                     {
                         "name": "actions",
                         "label": "Actions",
                         "field": "actions",
+                        "sortable": True,
                     },
                 ],
-                rows=rows,
+                rows=filtered_rows,
                 row_key="category_id",
             ).classes("w-full")
 
