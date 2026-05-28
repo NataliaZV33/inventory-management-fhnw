@@ -522,18 +522,25 @@ The application follows a layered architecture and uses ORM-based database commu
 - Ensure the SQLite database is available.
 - If needed, initialize and seed the database:
    ```bash
-  python3 -m app.seedData --init-db
-  python3 -m app.seedData --seed
-  python3 -m app.seedData --init-db --seed
+  # initialize DB (creates tables)
+  python -m app.init_db
+
+  # seed demo data
+  python -m app.data_access.seed
+
+  # re-seed from scratch (remove DB file first)
+  rm inventory.db
+  python -m app.data_access.seed
    ```
 
 ### 3. Launch
 - Start the NiceGUI app:
    ```bash
-   python3 -m app.main
+  python -m app.main
    ```
 - Open the URL printed in the console.
-  ### 4. Demo Login
+
+### 4. Demo Login
 
 ## Demo credentials (seeded)
 
