@@ -394,7 +394,7 @@ Managed entities include:
 The project includes automated unit and service-level tests implemented with pytest.
 
 **Test Scope:**
-Overall 27 automated tests were implemented and executed successfully.
+Overall 25 automated tests were implemented and executed successfully.
 
 The tests cover:
 - CategoryServices
@@ -431,14 +431,14 @@ python -m pytest app/tests -v
 ```
 
 **Test Result:**
-- 27 tests passed
+- 25 tests passed
 - 0 failed
 - 0 errors
 
 ## Testing Screenshots
 
 ### Categories Page
-![Pytest Screenshot](app/docs/Screenshot%20Tests-main.jpg)
+![Pytest Screenshot](app/docs/Screenshot%20test.jpg)
 
 **Test Case Documentation:**
 
@@ -462,19 +462,19 @@ app/docs
 
 ## 📊 Automated Test Overview
 
-![Automated Test Overview](app/docs/Automated%20Test%20Case%20Overview1.jpg)
+![Automated Test Overview](app/docs/Automated%20Test%20Case%20Overview%20new.jpg)
 
 
 ## 📋 Example Test Cases
 
-![Test Case 1](app/docs/Test%20Cases%201.jpg)
+![Test Cases 1](app/docs/Test_Cases_1.jpg)
 
-![Test Case 2](app/docs/Test%20Cases_2.jpg)
+![Test Cases 2](app/docs/Test_Cases_2.jpg)
 
 ## 📄 Full Test Reports
 
-- [Automated Testing Report](app/docs/Automated%20Testing%20Report%20.pdf)
-- [Automatisierter Testbericht](app/docs/Automatisierter%20Testberich.pdf)
+- [Automated Testing Report](app/docs/Automated%20Testing%20Report%20new.pdf)
+- [Automatisierter Testbericht](app/docs/Automatisierter%20Testberich%20new.pdf)
 
 ---
 
