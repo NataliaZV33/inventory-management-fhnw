@@ -201,53 +201,76 @@ The application uses **SQLModel** to map domain objects to a SQLite database.
 
 ## ✅ Project Requirements
 
----
-
 ### 1. Browser-based App (NiceGUI)
 
-The application interacts with the user via a modern web interface. Users can:
-- Navigate a Dashboard: View real-time stock statistics and low-stock warnings.
-- Manage Inventory: Create and edit products, categories, and storage locations.
-- Record Movements: Perform "Check-in/Check-out" (Increase/Decrease stock) or "Loan/Return" operations.
-- Generate Reports: Receive an inventory summary or movement log generated as a CSV file.
+The application provides a modern browser-based inventory management system built with NiceGUI. Users can:
 
-**Architecture note:** The browser is a thin client; UI state and business logic (e.g., role-based access and stock calculations) live on the server-side NiceGUI app.
+* Navigate an interactive dashboard with real-time inventory statistics, low-stock alerts, charts, and analytics
+* Manage products, categories, users, and storage locations through a responsive web interface
+* Search, filter, edit, and organize inventory data dynamically
+* Track stock movements and inventory activity directly from the interface
+* Access different functionality depending on Admin or Staff roles
+* Use integrated frontend workflows such as login/logout handling, navigation, and product management
+
+**Architecture note:**
+The browser acts as a thin client, while business logic, authentication, validation, and inventory workflows are handled server-side in the NiceGUI application.
+
+---
 
 ### 2. Data Validation
 
-The application validates all user input to ensure data integrity and a smooth user experience.
-These checks prevent crashes and guide the user to provide correct input, matching the validation requirements:
-- Availability Checks: Prevents reducing stock below zero and validates minimum stock levels.
-- Role-Based Access: Ensures only Admins can delete data or manage users, while Staff can only view and move items.
-- Format Validation: Ensures product quantities are positive integers and return deadlines are valid future dates.
+The application validates user input to ensure data consistency and prevent invalid inventory operations.
+
+Implemented validation features include:
+
+* Preventing negative or invalid stock quantities
+* Minimum stock validation and low-stock warnings
+* Duplicate prevention for users, categories, and storage locations
+* Validation of positive integer quantities
+* Login and password validation with encrypted credentials
+* Role-based permission checks for restricted actions
+
+### Role-Based Access Control
+
+The application differentiates between **Admin** and **Staff** users:
+
+* **Staff users** can manage products, use filters, and edit inventory-related data
+* **Admin users** have additional permissions such as managing categories, storage locations, and users
+* User management pages and administrative actions are hidden from Staff accounts
+* Navigation and UI elements dynamically change depending on the logged-in user role
+
+---
 
 ### 3. Database Management
 
-All relevant data is managed via an ORM (SQLModel). This ensures a clean separation between the database and the Python code. Key entities managed include:
-- Users: Admin and Staff accounts with encrypted credentials.
-- Products & Categories: Managing the relationship between items and their classification (Sale vs. Loan).
-- Movements: A complete audit trail linking every stock change to a specific user and timestamp.
+All relevant data is managed using SQLModel and SQLAlchemy ORM, ensuring a clean separation between database logic and application code.
+
+Managed entities include:
+
+* Users with role-based authentication
+* Products, categories, and storage locations
+* Inventory movement history linked to users and timestamps
+* Product-category and product-location relationships
+* Seeded demo data for development and testing
 
 ### Technology
 
-- Python 3.x  
-- NiceGUI  
-- SQLModel  
-- SQLAlchemy
-- pytest  
+* Python 3.x
+* NiceGUI
+* SQLModel
+* SQLAlchemy
+* SQLite
+* pytest
 
 ---
 
 ### 📚 Libraries Used
 
-- **nicegui** – UI framework  
-- **sqlmodel** – ORM  
-- **sqlalchemy** – database toolkit  
-- **python-dotenv** – configuration  
-- **pytest** – testing  
-- **pytest-cov** – coverage  
-- **csv / pandas** – data export  
-
+* **nicegui** – UI framework
+* **sqlmodel** – ORM
+* **sqlalchemy** – database toolkit
+* **bcrypt** – password hashing
+* **pytest** – testing
 
 ---
 
