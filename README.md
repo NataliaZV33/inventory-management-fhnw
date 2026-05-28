@@ -259,7 +259,8 @@ The application currently supports the following features:
 ![Movements](app/docs/architecture-diagrams/movements.png)
 
 ## Users
-![Users](app/docs/architecture-diagrams/user.png)
+![Users](app/docs/architecture-diagrams/users.png)
+
 ---
 
 ## 🏛️ High level package diagram
