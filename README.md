@@ -2,7 +2,7 @@
 
 # 📦 Inventory Management Project
 
-![Dashboard Screenshot](app/docs/architecture-diagrams/ui_main_menu.png)
+![Dashboard Screenshot](app/docs/architecture-diagrams/dashboard.png)
 
 ---
 
