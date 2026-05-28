@@ -4,11 +4,11 @@ from typing import Optional
 import bcrypt
 from sqlmodel import Session
 
-from app.models import User
 from app.data_access.dao import (
-    UserDAO,
     StockMovementDAO,
+    UserDAO,
 )
+from app.models import User
 
 
 class UserService:
@@ -20,7 +20,10 @@ class UserService:
         self.user_dao = user_dao
         self.movement_dao = movement_dao
 
-    def _hash_password(self, password: str) -> str:
+    def _hash_password(
+        self,
+        password: str,
+    ) -> str:
         hashed_password = bcrypt.hashpw(
             password.encode(),
             bcrypt.gensalt(),
@@ -42,7 +45,6 @@ class UserService:
         session: Session,
         user_id: int,
     ) -> User:
-
         user = self.user_dao.get(
             session,
             user_id,
@@ -60,22 +62,22 @@ class UserService:
         password: str,
         role: str,
     ) -> User:
-
         name = str(name or "").strip()
         password = str(password or "").strip()
-
-        existing_users = self.user_dao.get_all(session)
-        if any(
-            user.name.lower() == name.lower()
-            for user in existing_users
-        ):
-            raise ValueError("Username already exists")
 
         if not name:
             raise ValueError("Please enter a username.")
 
         if not password:
             raise ValueError("Please enter a password.")
+
+        existing_users = self.user_dao.get_all(session)
+
+        if any(
+            user.name.lower() == name.lower()
+            for user in existing_users
+        ):
+            raise ValueError("Username already exists")
 
         password_hash = self._hash_password(password)
 
@@ -97,7 +99,6 @@ class UserService:
         user_id: int,
         data: dict,
     ) -> User:
-
         user = self.user_dao.update(
             session,
             user_id,
@@ -117,7 +118,6 @@ class UserService:
         user_id: int,
         new_password: str,
     ) -> User:
-
         new_password = str(
             new_password or ""
         ).strip()
@@ -142,7 +142,6 @@ class UserService:
         session: Session,
         user_id: int,
     ) -> bool:
-
         result = self.user_dao.delete(
             session,
             user_id,
@@ -159,7 +158,6 @@ class UserService:
         name: str,
         password: str,
     ) -> Optional[User]:
-
         name = str(name or "").strip()
         password = str(password or "").strip()
 
@@ -202,7 +200,6 @@ class UserService:
         session: Session,
         user_id: int,
     ) -> None:
-
         user = self.user_dao.get(
             session,
             user_id,
@@ -220,7 +217,6 @@ class UserService:
         self,
         session: Session,
     ) -> list[User]:
-
         return self.user_dao.get_all(session)
 
     def change_role(
@@ -229,7 +225,6 @@ class UserService:
         user_id: int,
         new_role: str,
     ) -> User:
-
         allowed_roles = {
             "admin",
             "staff",
@@ -261,7 +256,6 @@ class UserService:
         self,
         session: Session,
     ) -> dict:
-
         if self.movement_dao is None:
             raise ValueError(
                 "Movement DAO is required "
@@ -269,10 +263,7 @@ class UserService:
             )
 
         users = self.user_dao.get_all(session)
-
-        movements = self.movement_dao.get_all(
-            session
-        )
+        movements = self.movement_dao.get_all(session)
 
         movement_count = Counter(
             movement.user_id
@@ -282,7 +273,6 @@ class UserService:
         rows = []
 
         for user in users:
-
             movements_total = movement_count.get(
                 user.user_id,
                 0,
@@ -320,6 +310,11 @@ class UserService:
             if row["status"] == "Offline"
         ])
 
+        users_without_movements = len([
+            row for row in rows
+            if row["movements"] == 0
+        ])
+
         total_movements = sum(
             row["movements"]
             for row in rows
@@ -337,7 +332,30 @@ class UserService:
             "staff_count": staff_count,
             "active_count": active_count,
             "inactive_count": inactive_count,
+            "users_without_movements": users_without_movements,
             "total_movements": total_movements,
             "most_active_user": most_active_user,
             "rows": rows,
         }
+
+    def filter_user_rows(
+        self,
+        rows: list[dict],
+        role_filter: str = "All Roles",
+        status_filter: str = "All Statuses",
+    ) -> list[dict]:
+        filtered = rows.copy()
+
+        if role_filter != "All Roles":
+            filtered = [
+                row for row in filtered
+                if row["role"] == role_filter
+            ]
+
+        if status_filter != "All Statuses":
+            filtered = [
+                row for row in filtered
+                if row["status"] == status_filter
+            ]
+
+        return filtered

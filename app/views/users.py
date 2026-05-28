@@ -46,7 +46,11 @@ def _change_role_dialog(user_id: int):
         def save_role():
             with get_session() as session:
                 try:
-                    user_service.change_role(session, user_id, role_select.value)
+                    user_service.change_role(
+                        session,
+                        user_id,
+                        role_select.value,
+                    )
                     ui.notify("Role updated successfully", color="green")
                     dialog.close()
                     ui.navigate.to("/users")
@@ -300,21 +304,11 @@ def users_page() -> None:
                 table.on("reset-password", lambda e: _reset_password_dialog(e.args))
 
             def apply_filters():
-                filtered = all_rows.copy()
-
-                if role_filter.value != "All Roles":
-                    filtered = [
-                        row for row in filtered
-                        if row["role"] == role_filter.value
-                    ]
-
-                if status_filter.value != "All Statuses":
-                    filtered = [
-                        row for row in filtered
-                        if row["status"] == status_filter.value
-                    ]
-
-                table.rows = filtered
+                table.rows = user_service.filter_user_rows(
+                    all_rows,
+                    role_filter.value,
+                    status_filter.value,
+                )
                 table.update()
 
             role_filter.on("update:model-value", lambda _: apply_filters())
@@ -370,7 +364,7 @@ def users_page() -> None:
 
                     with ui.column().classes("gap-0 items-end"):
                         ui.label("Users Without Movements").classes("text-sm text-gray-500")
-                        ui.label(str(data["inactive_count"])).classes(
+                        ui.label(str(data["users_without_movements"])).classes(
                             "text-2xl font-bold text-orange-500"
                         )
 
