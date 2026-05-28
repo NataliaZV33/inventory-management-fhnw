@@ -75,7 +75,7 @@ def _add_product_dialog() -> None:
             return
 
         options_cat = {
-            category.category_id: category.name
+            category.category_id: f"{category.name} ({category.type})"
             for category in categories
         }
 
@@ -407,7 +407,7 @@ def products_page() -> None:
 """,
                 )
 
-                cat_options_list = [{"label": c.name, "value": c.category_id} for c in categories]
+                cat_options_list = [{"label": f"{c.name} ({c.type})", "value": c.category_id} for c in categories]
                 cat_options_json = json.dumps(cat_options_list)
                 table.add_slot(
                     "body-cell-category",
