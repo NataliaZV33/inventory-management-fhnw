@@ -2,7 +2,7 @@
 
 # 📦 Inventory Management Project
 
-![Dashboard Screenshot](app/docs/architecture-diagrams/dashboard.png)
+![Dashboard Screenshot](app/docs/architecture-diagrams/Dashboard.png)
 
 ---
 
@@ -129,11 +129,20 @@ ___
 
 ### Wireframes / Mockups
 
-![Dashboard Screenshot](app/docs/architecture-diagrams/ui_product.png)
+## Categories
+![Categories](app/docs/architecture-diagrams/categories.png)
 
-![Dashboard Screenshot](app/docs/architecture-diagrams/ui_product_admin.png)
+## Products
+![Products](app/docs/architecture-diagrams/products.png)
 
-![Dashboard Screenshot](app/docs/architecture-diagrams/ui_product_staff.png)
+## Users
+![Users](app/docs/architecture-diagrams/user.png)
+
+## Movements
+![Movements](app/docs/architecture-diagrams/movements.png)
+
+## Locations
+![Locations](app/docs/architecture-diagrams/locations.png)
 ---
 
 ## 🏛️ High level package diagram
